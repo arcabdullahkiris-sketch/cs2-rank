@@ -222,7 +222,6 @@ function vGenel(){
   return '<div class="card upd"><div class="row"><div class="name">Sürüm</div><div class="sub">v'+v+'</div></div>'+
   '<button class="btn" onclick="guncelle()">'+(S.upd&&S.upd.yeni?'Güncelle · v'+S.upd.v+' indir':'Güncellemeyi kontrol et')+'</button>'+
   '<div id="msg">'+esc(S.msg)+'</div></div>'+
-  '<div class="card upd"><button class="btn sec" onclick="yenile()">Puanları yenile</button></div>'+
   '<div class="sub" style="text-align:center;margin-top:8px">Puanlar son 10 geçerli maçın ortalamasıdır.<br>7 = ortalama oyuncu.</div>';
 }
 function guncelle(){
@@ -230,6 +229,7 @@ function guncelle(){
   if(S.upd&&S.upd.yeni){Android.install(S.upd.url)}
   else{S.msg='Kontrol ediliyor…';render();Android.checkUpdate()}
 }
+window.autoRefresh=function(){if(window.Android)Android.fetchData()};
 function yenile(){$('sync').textContent='yenileniyor…';if(window.Android)Android.fetchData()}
 
 function render(){

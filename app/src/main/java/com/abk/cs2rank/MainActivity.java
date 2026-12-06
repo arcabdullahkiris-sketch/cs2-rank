@@ -55,6 +55,12 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (wv != null) js("if(window.autoRefresh)autoRefresh()");
+    }
+
+    @Override
     public void onBackPressed() {
         wv.evaluateJavascript("(window.onBack&&window.onBack())?'1':'0'", v -> {
             if (!"\"1\"".equals(v)) finish();
