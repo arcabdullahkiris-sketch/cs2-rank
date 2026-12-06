@@ -158,7 +158,7 @@ function vOyunlar(){
   return S.matches.map(function(m){
     var tk=Object.keys(m.teams),a=m.teams[tk[0]]||[],b=m.teams[tk[1]]||[];
     var ts=function(t){var r=(m.teams[t]||[])[0];return r&&r.sk?r.sk[0]:null};
-    var skl=(ts(tk[0])!==null&&tk[1])?'<div style="font-size:22px;font-weight:800;color:#fff;margin-top:4px">'+ts(tk[0])+' – '+ts(tk[1])+'</div>':'';
+    var skl=(ts(tk[0])!==null&&tk[1])?'<div style="font-size:22px;font-weight:800;color:#fff;margin-top:4px">'+(m.map?m.map+'  ':'')+ts(tk[0])+' – '+ts(tk[1])+'</div>':'';
     var h='<div class="card" onclick="S.open=S.open===\''+m.id+'\'?null:\''+m.id+'\';render()"><div class="mhead"><div><div class="vs">'+a.length+' vs '+b.length+'</div><div class="sub">'+(m.dt?m.dt+' · ':'')+(m.map?m.map+' · ':'')+'Maç '+m.id+'</div>'+skl+'</div>'+(m.valid?'<span class="ok">GEÇERLİ</span>':'<span class="no">GEÇERSİZ</span>')+'</div>';
     if(String(S.open)===String(m.id)){
       tk.forEach(function(t){
