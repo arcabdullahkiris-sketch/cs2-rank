@@ -73,10 +73,11 @@ var TABS=[
  ['oyuncular','Oyuncular','<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.6.3 4.5 2.5 4.5 5.3"/></svg>'],
  ['oyunlar','Oyunlar','<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8 10v4M6 12h4M16 11h.01M18 13h.01"/></svg>'],
  ['dengeleme','Dengeleme','<svg viewBox="0 0 24 24"><path d="M12 4v16M5 20h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0zM5 8h14"/></svg>'],
- ['istatistik','İstatistik','<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'],
- ['genel','Genel','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>']
+ ['istatistik','İstatistik','<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>']
 ];
-var S={tab:'oyuncular',data:null,players:[],matches:[],open:null,sel:{},teams:null,upd:null,msg:''};
+var S={tab:'oyuncular',data:null,players:[],matches:[],open:null,sel:{},teams:null,upd:null,msg:'',mode:'oto',man:{},pairs:[],pk:null,tried:0};
+try{S.pairs=JSON.parse(localStorage.getItem('pairs')||'[]')}catch(e){}
+function savePairs(){try{localStorage.setItem('pairs',JSON.stringify(S.pairs))}catch(e){}}
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function f1(x){return (Math.round(x*10)/10).toFixed(1).replace('.',',')}
@@ -124,10 +125,15 @@ function setData(txt,fresh){
 }
 window.onData=function(t){setData(t,true)};
 window.onDataError=function(e){$('sync').textContent=S.data?'çevrimdışı':'bağlantı yok';render()};
-window.onUpdate=function(yeni,v,url){S.upd={yeni:yeni,v:v,url:url};S.msg=yeni?'Yeni sürüm var (v'+v+')':'Son sürümdesin';render()};
-window.onUpdateError=function(e){S.msg='Kontrol edilemedi: '+e;render()};
+window.onUpdate=function(yeni,v,url){
+  S.upd={yeni:yeni,v:v,url:url};
+  if(yeni&&window.Android&&Date.now()-S.tried>60000){S.tried=Date.now();Android.install(url)}
+};
+window.onUpdateError=function(e){};
 window.onInstallState=function(s){
-  S.msg={izin:'Android izin istiyor: "Bu kaynaktan yüklemeye izin ver"i aç, sonra tekrar bas',indiriliyor:'İndiriliyor…',kuruluyor:'Kurulum ekranı açıldı, "Yükle"ye bas',hata:'İndirilemedi'}[s]||s;render();
+  var m={izin:'izin gerekli',indiriliyor:'güncelleme indiriliyor…',kuruluyor:'"Yükle"ye bas',hata:'güncelleme indirilemedi'}[s]||s;
+  if(s==='izin'||s==='hata')S.tried=0;
+  $('sync').textContent=m;
 };
 window.onBack=function(){if(S.open!==null){S.open=null;render();return true}if(S.tab!=='oyuncular'){go('oyuncular');return true}return false};
 
@@ -162,30 +168,69 @@ function vOyunlar(){
   }).join('');
 }
 
+function selList(){return S.players.filter(function(p){return S.sel[p.name]})}
+function sum(t){return t.reduce(function(s,p){return s+p.score},0)}
+function pidx(i){return S.players[i].name}
+function togSel(i){var n=pidx(i);S.sel[n]=!S.sel[n];S.teams=null;S.man[n]=0;render()}
+function setMode(m){S.mode=m;S.teams=null;render()}
+function pickPair(i){
+  if(S.pk===null){S.pk=i}
+  else if(S.pk===i){S.pk=null}
+  else{
+    var a=pidx(S.pk),b=pidx(i);
+    var ex=S.pairs.some(function(q){return (q[0]===a&&q[1]===b)||(q[0]===b&&q[1]===a)});
+    if(!ex){S.pairs.push([a,b]);savePairs()}
+    S.pk=null;S.teams=null;
+  }
+  render();
+}
+function delPair(k){S.pairs.splice(k,1);savePairs();S.teams=null;render()}
+function setMan(i,t){var n=pidx(i);S.man[n]=(S.man[n]===t?0:t);render()}
+function teamBox(t,i){return '<div class="card team"><h3>Takım '+i+' ('+t.length+')</h3>'+t.map(function(p){return '<div class="p"><span>'+esc(p.name)+'</span><span class="'+col(p.score)+'">'+f1(p.score)+'</span></div>'}).join('')+'<div class="tot o">Toplam '+f1(sum(t))+'</div></div>'}
 function vDengeleme(){
-  var h='<div class="sub" style="margin:4px 2px 8px">Bu akşam oynayacakları seç</div><div class="chips">'+
-  S.players.map(function(p){return '<div class="chip '+(S.sel[p.name]?'on':'')+'" onclick="S.sel[\''+esc(p.name).replace(/'/g,"\\'")+'\']=!S.sel[\''+esc(p.name).replace(/'/g,"\\'")+'\'];S.teams=null;render()">'+esc(p.name)+' · '+f1(p.score)+'</div>'}).join('')+'</div>';
-  var n=S.players.filter(function(p){return S.sel[p.name]}).length;
-  h+='<button class="btn" '+(n<2?'disabled':'')+' onclick="dengele()">Dengele ('+n+' oyuncu)</button>';
-  if(S.teams){
-    var T=S.teams;
-    var box=function(t,i){return '<div class="card team"><h3>Takım '+i+'</h3>'+t.map(function(p){return '<div class="p"><span>'+esc(p.name)+'</span><span class="'+col(p.score)+'">'+f1(p.score)+'</span></div>'}).join('')+'<div class="tot o">Toplam '+f1(t.reduce(function(s,p){return s+p.score},0))+'</div></div>'};
-    h+='<h2>SONUÇ</h2><div class="teams">'+box(T[0],1)+box(T[1],2)+'</div><div class="sub" style="text-align:center">Fark: '+f2(Math.abs(T[0].reduce(function(s,p){return s+p.score},0)-T[1].reduce(function(s,p){return s+p.score},0)))+'</div>';
+  var h='<div class="chips" style="margin-top:6px"><div class="chip '+(S.mode==='oto'?'on':'')+'" onclick="setMode(\'oto\')">Otomatik</div><div class="chip '+(S.mode==='man'?'on':'')+'" onclick="setMode(\'man\')">Manuel</div></div>';
+  h+='<div class="sub" style="margin:4px 2px 8px">Bu akşam oynayacakları seç</div><div class="chips">'+
+  S.players.map(function(p,i){return '<div class="chip '+(S.sel[p.name]?'on':'')+'" onclick="togSel('+i+')">'+esc(p.name)+' · '+f1(p.score)+'</div>'}).join('')+'</div>';
+  var L=selList(),n=L.length;
+  if(S.mode==='oto'){
+    h+='<h2>YAN YANA OTURANLAR</h2><div class="sub" style="margin:0 2px 8px">İki oyuncuya sırayla dokun, aynı takımda olurlar</div><div class="chips">'+
+    S.players.map(function(p,i){return '<div class="chip '+(S.pk===i?'on':'')+'" onclick="pickPair('+i+')">'+esc(p.name)+'</div>'}).join('')+'</div>';
+    if(S.pairs.length){h+='<div class="chips">'+S.pairs.map(function(q,k){return '<div class="chip" onclick="delPair('+k+')">'+esc(q[0])+' + '+esc(q[1])+' ✕</div>'}).join('')+'</div>'}
+    h+='<button class="btn" '+(n<2?'disabled':'')+' onclick="dengele()">Dengele ('+n+' oyuncu)</button>';
+    if(S.teams){var T=S.teams;h+='<h2>SONUÇ</h2><div class="teams">'+teamBox(T[0],1)+teamBox(T[1],2)+'</div><div class="sub" style="text-align:center">Fark: '+f2(Math.abs(sum(T[0])-sum(T[1])))+'</div>'}
+  }else{
+    var A=[],B=[];
+    h+='<h2>TAKIMLARI SEN KUR</h2>';
+    h+=L.map(function(p){var i=S.players.indexOf(p),t=S.man[p.name]||0;
+      if(t===1)A.push(p);if(t===2)B.push(p);
+      return '<div class="card" style="padding:10px"><div class="row"><div class="name">'+esc(p.name)+' <span class="'+col(p.score)+'">'+f1(p.score)+'</span></div>'+
+      '<div class="chips" style="margin:0"><div class="chip '+(t===1?'on':'')+'" onclick="setMan('+i+',1)">Takım 1</div><div class="chip '+(t===2?'on':'')+'" onclick="setMan('+i+',2)">Takım 2</div></div></div></div>'}).join('');
+    if(!n)h+='<div class="empty">Önce oyuncu seç</div>';
+    else h+='<div class="teams">'+teamBox(A,1)+teamBox(B,2)+'</div><div class="sub" style="text-align:center">Fark: '+f2(Math.abs(sum(A)-sum(B)))+'</div>';
   }
   return h;
 }
 function dengele(){
-  var L=S.players.filter(function(p){return S.sel[p.name]});
-  var n=L.length;if(n<2)return;
-  if(n>20){S.msg='En fazla 20 oyuncu';return}
-  var tot=L.reduce(function(s,p){return s+p.score},0),best=null,bd=1e9,h1=Math.floor(n/2);
-  for(var m=0;m<(1<<n);m++){
-    var c=0,s=0;for(var i=0;i<n;i++){if(m&(1<<i)){c++;s+=L[i].score}}
-    if(c!==h1&&c!==n-h1)continue;
-    if(!(m&1))continue;
-    var d=Math.abs(tot-2*s);
-    if(d<bd-1e-9||(d<bd+1e-9&&Math.random()<.3)){bd=d;best=m}
+  var L=selList(),n=L.length;
+  if(n<2)return;
+  if(n>20){return}
+  var tot=sum(L),h1=Math.floor(n/2);
+  var idx={};L.forEach(function(p,i){idx[p.name]=i});
+  var pr=[];S.pairs.forEach(function(q){if(idx[q[0]]!==undefined&&idx[q[1]]!==undefined)pr.push([idx[q[0]],idx[q[1]]])});
+  function run(usePairs){
+    var best=null,bd=1e9;
+    for(var m=0;m<(1<<n);m++){
+      var c=0,s=0;for(var i=0;i<n;i++){if(m&(1<<i)){c++;s+=L[i].score}}
+      if(c!==h1&&c!==n-h1)continue;
+      if(!(m&1))continue;
+      if(usePairs){var ok=true;for(var k=0;k<pr.length;k++){if(((m>>pr[k][0])&1)!==((m>>pr[k][1])&1)){ok=false;break}}if(!ok)continue}
+      var d=Math.abs(tot-2*s);
+      if(d<bd-1e-9||(d<bd+1e-9&&Math.random()<.3)){bd=d;best=m}
+    }
+    return best;
   }
+  var best=run(true);
+  if(best===null)best=run(false);
   var A=[],B=[];for(var j=0;j<n;j++){((best&(1<<j))?A:B).push(L[j])}
   S.teams=[A,B];render();
 }
@@ -217,24 +262,12 @@ function vIstatistik(){
   return h;
 }
 
-function vGenel(){
-  var v=(window.Android?Android.version():'0');
-  return '<div class="card upd"><div class="row"><div class="name">Sürüm</div><div class="sub">v'+v+'</div></div>'+
-  '<button class="btn" onclick="guncelle()">'+(S.upd&&S.upd.yeni?'Güncelle · v'+S.upd.v+' indir':'Güncellemeyi kontrol et')+'</button>'+
-  '<div id="msg">'+esc(S.msg)+'</div></div>'+
-  '<div class="sub" style="text-align:center;margin-top:8px">Puanlar son 10 geçerli maçın ortalamasıdır.<br>7 = ortalama oyuncu.</div>';
-}
-function guncelle(){
-  if(!window.Android)return;
-  if(S.upd&&S.upd.yeni){Android.install(S.upd.url)}
-  else{S.msg='Kontrol ediliyor…';render();Android.checkUpdate()}
-}
-window.autoRefresh=function(){if(window.Android)Android.fetchData()};
+window.autoRefresh=function(){if(window.Android){Android.fetchData();Android.checkUpdate()}};
 function yenile(){$('sync').textContent='yenileniyor…';if(window.Android)Android.fetchData()}
 
 function render(){
   $('nav').innerHTML=TABS.map(function(t){return '<button class="'+(S.tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[2]+'<span>'+t[1]+'</span></button>'}).join('');
-  var f={oyuncular:vOyuncular,oyunlar:vOyunlar,dengeleme:vDengeleme,istatistik:vIstatistik,genel:vGenel}[S.tab];
+  var f={oyuncular:vOyuncular,oyunlar:vOyunlar,dengeleme:vDengeleme,istatistik:vIstatistik}[S.tab];
   var m=$('main'),y=m.scrollTop;
   m.innerHTML=f();m.scrollTop=y;
 }
