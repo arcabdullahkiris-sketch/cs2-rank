@@ -88,7 +88,7 @@ function build(d){
   var M=d.maclar||[],H=M[0]||[];
   function ix(p){for(var i=0;i<H.length;i++){if(String(H[i]).indexOf(p)===0)return i}return -1}
   var iM=ix('Maç'),iT=ix('Takım'),iO=ix('Oyuncu'),iK=ix('Öldürme'),iD=ix('Ölüm'),iH=ix('Hasar'),iA=ix('Asist'),
-      iW=ix('Takım kazandı'),iTa=ix('Tarih'),iSa=ix('Saat'),iN=ix('Oyuncu (ana'),iP=ix('Performans (bonuslu)');
+      iW=ix('Takım kazandı'),iTa=ix('Tarih'),iSa=ix('Saat'),iHa=ix('Harita'),iN=ix('Oyuncu (ana'),iP=ix('Performans (bonuslu)');
   if(iP<0)iP=ix('Maç performansı');
   var valid={},s4=d.sayfa4||[];
   for(var i=1;i<s4.length;i++){if(s4[i][0]!==''&&Number(s4[i][5])===1)valid[s4[i][0]]=1}
@@ -99,7 +99,8 @@ function build(d){
     var x=M[r];if(x[iM]===''||x[iM]===undefined)continue;
     var id=x[iM],name=x[iN]||x[iO];
     var m=mm[id]||(mm[id]={id:id,teams:{},rows:[],valid:!!valid[id],win:null,dt:''});
-    if(!m.dt&&iTa>=0&&x[iTa]!==''&&x[iTa]!==undefined){var dd=new Date(x[iTa]);m.dt=isNaN(dd)?String(x[iTa]):dd.toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric'})+(iSa>=0&&x[iSa]?' '+(function(v){var q=new Date(v);return isNaN(q)?String(v):q.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})})(x[iSa]):(dd.getHours()||dd.getMinutes()?' '+dd.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):''))}
+    if(!m.dt&&iTa>=0&&x[iTa]!==''&&x[iTa]!==undefined){var tv=x[iTa];if(typeof tv==='number'||/^\d+(\.\d+)?$/.test(String(tv))){var ms=Math.round((Number(tv)-25569)*86400000),dd=new Date(ms),z=function(n){return(n<10?'0':'')+n};m.dt=z(dd.getUTCDate())+'.'+z(dd.getUTCMonth()+1)+'.'+dd.getUTCFullYear()+((ms%86400000)?' '+z(dd.getUTCHours())+':'+z(dd.getUTCMinutes()):'')}else m.dt=String(tv)}
+    if(!m.map&&iHa>=0&&x[iHa]!==''&&x[iHa]!==undefined)m.map=String(x[iHa]).replace(/^de_/,'');
     var row={name:name,team:x[iT],k:+x[iK]||0,d:+x[iD]||0,dmg:+x[iH]||0,a:+x[iA]||0,perf:+x[iP]||0,won:+x[iW]===1};
     m.rows.push(row);(m.teams[row.team]=m.teams[row.team]||[]).push(row);
     if(row.won)m.win=row.team;
@@ -157,7 +158,7 @@ function vOyunlar(){
   return S.matches.map(function(m){
     var tk=Object.keys(m.teams),a=m.teams[tk[0]]||[],b=m.teams[tk[1]]||[];
     var kill=function(t){return t.reduce(function(s,r){return s+r.k},0)};
-    var h='<div class="card" onclick="S.open=S.open===\''+m.id+'\'?null:\''+m.id+'\';render()"><div class="mhead"><div><div class="vs">'+a.length+' vs '+b.length+'</div><div class="sub">Maç '+m.id+' · '+kill(a)+' – '+kill(b)+' öldürme</div></div>'+(m.valid?'<span class="ok">GEÇERLİ</span>':'<span class="no">GEÇERSİZ</span>')+'</div>';
+    var h='<div class="card" onclick="S.open=S.open===\''+m.id+'\'?null:\''+m.id+'\';render()"><div class="mhead"><div><div class="vs">'+a.length+' vs '+b.length+'</div><div class="sub">'+(m.dt?m.dt+' · ':'')+(m.map?m.map+' · ':'')+'Maç '+m.id+' · '+kill(a)+' – '+kill(b)+' öldürme</div></div>'+(m.valid?'<span class="ok">GEÇERLİ</span>':'<span class="no">GEÇERSİZ</span>')+'</div>';
     if(String(S.open)===String(m.id)){
       tk.forEach(function(t){
         var rows=m.teams[t].slice().sort(function(x,y){return y.perf-x.perf});
