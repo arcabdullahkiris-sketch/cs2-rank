@@ -158,12 +158,12 @@ function vOyunlar(){
   return S.matches.map(function(m){
     var tk=Object.keys(m.teams),a=m.teams[tk[0]]||[],b=m.teams[tk[1]]||[];
     var ts=function(t){var r=(m.teams[t]||[])[0];return r&&r.sk?r.sk[0]:null};
-    var skl=(ts(tk[0])!==null&&tk[1])?'<div class="sub" style="color:#fff;font-weight:700">'+esc(tk[0])+' '+ts(tk[0])+' – '+ts(tk[1])+' '+esc(tk[1])+'</div>':'';
+    var skl=(ts(tk[0])!==null&&tk[1])?'<div style="font-size:22px;font-weight:800;color:#fff;margin-top:4px">'+ts(tk[0])+' – '+ts(tk[1])+'</div>':'';
     var h='<div class="card" onclick="S.open=S.open===\''+m.id+'\'?null:\''+m.id+'\';render()"><div class="mhead"><div><div class="vs">'+a.length+' vs '+b.length+'</div><div class="sub">'+(m.dt?m.dt+' · ':'')+(m.map?m.map+' · ':'')+'Maç '+m.id+'</div>'+skl+'</div>'+(m.valid?'<span class="ok">GEÇERLİ</span>':'<span class="no">GEÇERSİZ</span>')+'</div>';
     if(String(S.open)===String(m.id)){
       tk.forEach(function(t){
         var rows=m.teams[t].slice().sort(function(x,y){return y.perf-x.perf});
-        h+='<table><tr><th>'+esc(t)+(m.win===t?' 🏆':'')+(ts(t)!==null?' · '+ts(t):'')+'</th><th>K</th><th>Ö</th><th>A</th><th>Hasar</th><th>Perf</th></tr>'+
+        h+='<table><tr><th>'+(ts(t)!==null?'<span style="font-size:18px;color:#fff">'+ts(t)+' round</span>':esc(t))+(m.win===t?' 🏆':'')+'</th><th>K</th><th>Ö</th><th>A</th><th>Hasar</th><th>Puan</th></tr>'+
         rows.map(function(r){return '<tr><td>'+esc(r.name)+'</td><td>'+r.k+'</td><td>'+r.d+'</td><td>'+r.a+'</td><td>'+r.dmg+'</td><td>'+f1(r.perf*0.7)+'</td></tr>'}).join('')+'</table>';
       });
     }
