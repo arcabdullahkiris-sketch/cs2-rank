@@ -145,11 +145,13 @@ function vOyuncular(){
   if(!S.players.length)return '<div class="empty">Veri yok</div>';
   return S.players.map(function(p,i){
     var adr=p.n?Math.round(p.dmg/p.n):0,win=p.n?Math.round(100*p.w/p.n):0,kd=p.d?p.k/p.d:p.k;
-    return '<div class="card"><div class="row"><div class="rank '+(i==0?'r1':'')+'">'+(i+1)+'</div>'+
-    '<div style="flex:1;min-width:0"><div class="name">'+esc(p.name)+(p.games<10?'<span class="tag">GEÇİCİ</span>':'')+'</div><div class="sub">'+p.games+' geçerli maç</div></div>'+
-    '<div class="score '+col(p.score)+'">'+f1(p.score)+'</div></div>'+
-    '<div class="bar"><div class="'+col(p.score)+'" style="width:'+Math.min(100,p.score*10)+'%;background:currentColor"></div></div>'+
-    '<div class="stats"><div class="stat"><b>'+adr+'</b><i>HASAR/MAÇ</i></div><div class="stat"><b>'+f2(kd)+'</b><i>K/D</i></div><div class="stat"><b>%'+win+'</b><i>WİN</i></div></div></div>';
+    var op=S.openP===p.name;
+    var h='<div class="card" style="padding:10px 14px;cursor:pointer" onclick="S.openP=S.openP===this.dataset.n?null:this.dataset.n;render()" data-n="'+esc(p.name)+'"><div class="row"><div class="rank '+(i==0?'r1':'')+'">'+(i+1)+'</div>'+
+    '<div style="flex:1;min-width:0"><div class="name">'+esc(p.name)+(p.games<10?'<span class="tag">GEÇİCİ</span>':'')+'</div></div>'+
+    '<div class="score '+col(p.score)+'">'+f1(p.score)+'</div></div>';
+    if(op)h+='<div class="sub" style="margin-top:6px">'+p.games+' geçerli maç</div><div class="bar"><div class="'+col(p.score)+'" style="width:'+Math.min(100,p.score*10)+'%;background:currentColor"></div></div>'+
+    '<div class="stats"><div class="stat"><b>'+adr+'</b><i>HASAR/MAÇ</i></div><div class="stat"><b>'+f2(kd)+'</b><i>K/D</i></div><div class="stat"><b>%'+win+'</b><i>WİN</i></div></div>';
+    return h+'</div>';
   }).join('');
 }
 
