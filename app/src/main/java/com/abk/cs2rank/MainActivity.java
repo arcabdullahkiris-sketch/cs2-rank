@@ -135,6 +135,16 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void share(String text) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_TEXT, text);
+                startActivity(Intent.createChooser(i, "Paylaş"));
+            });
+        }
+
+        @JavascriptInterface
         public void install(String url) {
             runOnUiThread(() -> startInstall(url));
         }

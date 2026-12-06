@@ -187,6 +187,13 @@ function pickPair(i){
 function delPair(k){S.pairs.splice(k,1);savePairs();S.teams=null;render()}
 function setMan(i,t){var n=pidx(i);S.man[n]=(S.man[n]===t?0:t);render()}
 function teamBox(t,i){return '<div class="card team"><h3>Takım '+i+' ('+t.length+')</h3>'+t.map(function(p){return '<div class="p"><span>'+esc(p.name)+'</span><span class="'+col(p.score)+'">'+f1(p.score)+'</span></div>'}).join('')+'<div class="tot o">Toplam '+f1(sum(t))+'</div></div>'}
+function shareTxt(A,B){
+  var f=function(t,i){return '*Takım '+i+'*\n'+t.map(function(p){return '• '+p.name+' ('+f1(p.score)+')'}).join('\n')+'\nToplam: '+f1(sum(t))};
+  var tx='🎮 CS2 Oyun Gecesi\n\n'+f(A,1)+'\n\n'+f(B,2)+'\n\nFark: '+f2(Math.abs(sum(A)-sum(B)));
+  if(window.Android&&Android.share)Android.share(tx);else if(navigator.share)navigator.share({text:tx});
+}
+function shareAuto(){if(S.teams)shareTxt(S.teams[0],S.teams[1])}
+function shareMan(){var A=[],B=[];selList().forEach(function(p){var t=S.man[p.name]||0;if(t===1)A.push(p);if(t===2)B.push(p)});shareTxt(A,B)}
 function vDengeleme(){
   var h='<div class="chips" style="margin-top:6px"><div class="chip '+(S.mode==='oto'?'on':'')+'" onclick="setMode(\'oto\')">Otomatik</div><div class="chip '+(S.mode==='man'?'on':'')+'" onclick="setMode(\'man\')">Manuel</div></div>';
   h+='<div class="sub" style="margin:4px 2px 8px">Bu akşam oynayacakları seç</div><div class="chips">'+
@@ -197,7 +204,7 @@ function vDengeleme(){
     S.players.map(function(p,i){return '<div class="chip '+(S.pk===i?'on':'')+'" onclick="pickPair('+i+')">'+esc(p.name)+'</div>'}).join('')+'</div>';
     if(S.pairs.length){h+='<div class="chips">'+S.pairs.map(function(q,k){return '<div class="chip" onclick="delPair('+k+')">'+esc(q[0])+' + '+esc(q[1])+' ✕</div>'}).join('')+'</div>'}
     h+='<button class="btn" '+(n<2?'disabled':'')+' onclick="dengele()">Dengele ('+n+' oyuncu)</button>';
-    if(S.teams){var T=S.teams;h+='<h2>SONUÇ</h2><div class="teams">'+teamBox(T[0],1)+teamBox(T[1],2)+'</div><div class="sub" style="text-align:center">Fark: '+f2(Math.abs(sum(T[0])-sum(T[1])))+'</div>'}
+    if(S.teams){var T=S.teams;h+='<h2>SONUÇ</h2><div class="teams">'+teamBox(T[0],1)+teamBox(T[1],2)+'</div><div class="sub" style="text-align:center">Fark: '+f2(Math.abs(sum(T[0])-sum(T[1])))+'</div><button class="btn" style="margin-top:10px" onclick="shareAuto()">Paylaş (WhatsApp)</button>'}
   }else{
     var A=[],B=[];
     h+='<h2>TAKIMLARI SEN KUR</h2>';
@@ -206,7 +213,7 @@ function vDengeleme(){
       return '<div class="card" style="padding:10px"><div class="row"><div class="name">'+esc(p.name)+' <span class="'+col(p.score)+'">'+f1(p.score)+'</span></div>'+
       '<div class="chips" style="margin:0"><div class="chip '+(t===1?'on':'')+'" onclick="setMan('+i+',1)">Takım 1</div><div class="chip '+(t===2?'on':'')+'" onclick="setMan('+i+',2)">Takım 2</div></div></div></div>'}).join('');
     if(!n)h+='<div class="empty">Önce oyuncu seç</div>';
-    else h+='<div class="teams">'+teamBox(A,1)+teamBox(B,2)+'</div><div class="sub" style="text-align:center">Fark: '+f2(Math.abs(sum(A)-sum(B)))+'</div>';
+    else h+='<div class="teams">'+teamBox(A,1)+teamBox(B,2)+'</div><div class="sub" style="text-align:center">Fark: '+f2(Math.abs(sum(A)-sum(B)))+'</div><button class="btn" style="margin-top:10px" '+((A.length+B.length)?'':'disabled')+' onclick="shareMan()">Paylaş (WhatsApp)</button>';
   }
   return h;
 }
