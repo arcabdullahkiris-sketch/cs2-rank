@@ -1,0 +1,39 @@
+plugins { id 'com.android.application' }
+
+def vCode = (project.findProperty('vCode') ?: '1').toInteger()
+
+android {
+    namespace 'com.abk.cs2rank'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.abk.cs2rank'
+        minSdk 24
+        targetSdk 34
+        versionCode vCode
+        versionName "1.0." + vCode
+    }
+    signingConfigs {
+        release {
+            def ksPath = System.getenv('KS_PATH')
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword System.getenv('KS_PASS')
+                keyAlias 'cs2'
+                keyPassword System.getenv('KS_PASS')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('KS_PATH')) { signingConfig signingConfigs.release }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation 'androidx.core:core:1.12.0'
+}
