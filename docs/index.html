@@ -60,6 +60,13 @@ th:first-child,td:first-child{text-align:left}
 .empty{text-align:center;color:var(--mut);padding:40px 10px}
 .upd{display:flex;flex-direction:column;gap:10px}
 #msg{font-size:13px;color:var(--mut);min-height:18px}
+@media(min-width:900px){
+header,nav,main{max-width:1400px;width:100%;margin-left:auto;margin-right:auto}
+nav button{flex-direction:row;justify-content:center;gap:8px;font-size:14px}
+main.oyuncular,main.oyunlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:12px;align-content:start;align-items:start;padding:4px 14px 20px}
+main.oyuncular .card,main.oyunlar .card{margin:0}
+main.dengeleme,main.istatistik{max-width:900px}
+}
 </style>
 </head>
 <body>
@@ -282,7 +289,7 @@ function render(){
   $('nav').innerHTML=TABS.map(function(t){return '<button class="'+(S.tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[2]+'<span>'+t[1]+'</span></button>'}).join('');
   var f={oyuncular:vOyuncular,oyunlar:vOyunlar,dengeleme:vDengeleme,istatistik:vIstatistik}[S.tab];
   var m=$('main'),y=m.scrollTop;
-  m.innerHTML=f();m.scrollTop=y;
+  m.className=S.tab;m.innerHTML=f();m.scrollTop=y;
 }
 
 render();
