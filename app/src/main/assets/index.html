@@ -99,7 +99,7 @@ function build(d){
     var x=M[r];if(x[iM]===''||x[iM]===undefined)continue;
     var id=x[iM],name=x[iN]||x[iO];
     var m=mm[id]||(mm[id]={id:id,teams:{},rows:[],valid:!!valid[id],win:null,dt:''});
-    if(!m.dt&&iTa>=0&&x[iTa]!==''&&x[iTa]!==undefined){var tv=x[iTa];if(typeof tv==='number'||/^\d+(\.\d+)?$/.test(String(tv))){var ms=Math.round((Number(tv)-25569)*86400000),dd=new Date(ms),z=function(n){return(n<10?'0':'')+n};m.dt=z(dd.getUTCDate())+'.'+z(dd.getUTCMonth()+1)+'.'+dd.getUTCFullYear()+((ms%86400000)?' '+z(dd.getUTCHours())+':'+z(dd.getUTCMinutes()):'')}else m.dt=String(tv)}
+    if(!m.dt&&iTa>=0&&x[iTa]!==''&&x[iTa]!==undefined){var tv=x[iTa];if(typeof tv==='number'||/^\d+(\.\d+)?$/.test(String(tv))){var ms=Math.round((Number(tv)-25569)*86400000),dd=new Date(ms),z=function(n){return(n<10?'0':'')+n};m.dt=z(dd.getUTCDate())+'.'+z(dd.getUTCMonth()+1)+'.'+dd.getUTCFullYear()+((ms%86400000)?' '+z(dd.getUTCHours())+':'+z(dd.getUTCMinutes()):'')}else if(/^\d{4}-\d\d-\d\dT/.test(String(tv))){var q=new Date(tv),z2=function(n){return(n<10?'0':'')+n};m.dt=z2(q.getDate())+'.'+z2(q.getMonth()+1)+'.'+q.getFullYear()+((q.getHours()||q.getMinutes())?' '+z2(q.getHours())+':'+z2(q.getMinutes()):'')}else m.dt=String(tv)}
     if(!m.map&&iHa>=0&&x[iHa]!==''&&x[iHa]!==undefined)m.map=String(x[iHa]).replace(/^de_/,'');
     var row={name:name,team:x[iT],k:+x[iK]||0,d:+x[iD]||0,dmg:+x[iH]||0,a:+x[iA]||0,perf:+x[iP]||0,won:+x[iW]===1};
     m.rows.push(row);(m.teams[row.team]=m.teams[row.team]||[]).push(row);
