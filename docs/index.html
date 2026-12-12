@@ -194,10 +194,12 @@ function vOyunlar(){
     var skl=(ts(tk[0])!==null&&tk[1])?'<div style="font-size:22px;font-weight:800;color:#fff;margin-top:4px">'+(m.map?m.map.toUpperCase()+'  ':'')+ts(tk[0])+' – '+ts(tk[1])+'</div>':'';
     var h='<div class="card" onclick="S.open=S.open===\''+m.id+'\'?null:\''+m.id+'\';render()"><div class="mhead"><div><div class="vs">'+a.length+' vs '+b.length+'</div><div class="sub">'+(m.dt?m.dt+' · ':'')+'Maç '+m.id+'</div>'+skl+'</div>'+(m.valid?'<span class="ok">GEÇERLİ</span>':'<span class="no">GEÇERSİZ</span>')+'</div>';
     if(String(S.open)===String(m.id)){
-      tk.forEach(function(t){
+      var TF=[function(r){return r.perf},function(r){return r.np===null?0:r.np},function(r){return r.cp},function(r){return r.c2}];
+      var tot=function(t,i){return m.teams[t].reduce(function(a,r){return a+TF[i](r)*0.7},0)};
+      tk.forEach(function(t,ti){
         var rows=m.teams[t].slice().sort(function(x,y){return y.perf-x.perf});
-        h+='<table><tr><th>'+(ts(t)!==null?'<span style="font-size:18px;color:#fff">'+ts(t)+' round</span>':esc(t))+(m.win===t?' 🏆':'')+'</th><th>K</th><th>Ö</th><th>A</th><th>Hasar</th><th>Eski</th><th>Yeni</th><th>C</th><th>C2</th></tr>'+
-        rows.map(function(r){return '<tr><td>'+esc(r.name)+'</td><td>'+r.k+'</td><td>'+r.d+'</td><td>'+r.a+'</td><td>'+r.dmg+'</td><td>'+f1(r.perf*0.7)+'</td><td>'+(r.np===null?'–':f1(r.np*0.7))+'</td><td>'+f1(r.cp*0.7)+'</td><td>'+f1(r.c2*0.7)+'</td></tr>'}).join('')+'</table>';
+        h+='<table><tr><th>'+'<span style="font-size:18px;color:#fff">Takım '+(ti+1)+(ts(t)!==null?' · '+ts(t)+' round':'')+'</span>'+(m.win===t?' 🏆':'')+'</th><th>K</th><th>Ö</th><th>A</th><th>Hasar</th><th>Eski</th><th>Yeni</th><th>C</th><th>C2</th></tr>'+
+        rows.map(function(r){return '<tr><td>'+esc(r.name)+'</td><td>'+r.k+'</td><td>'+r.d+'</td><td>'+r.a+'</td><td>'+r.dmg+'</td><td>'+f1(r.perf*0.7)+'</td><td>'+(r.np===null?'–':f1(r.np*0.7))+'</td><td>'+f1(r.cp*0.7)+'</td><td>'+f1(r.c2*0.7)+'</td></tr>'}).join('')+(function(){var o=tk[1-ti]||t,c='';for(var i=0;i<4;i++){var v=tot(t,i),d=v-tot(o,i);c+='<td style="font-weight:700;color:#fff">'+f1(v)+(d>0.049?'<br><span style="color:#4ade80;font-size:11px">+'+f1(d)+'</span>':'')+'</td>'}return '<tr><td>Toplam</td><td></td><td></td><td></td><td></td>'+c+'</tr>'})()+'</table>';
       });
     }
     return h+'</div>';
