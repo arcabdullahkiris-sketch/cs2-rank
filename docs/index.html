@@ -106,8 +106,6 @@ function cScore(m){
     var rf=!m.win?1:(mg===null?(r.won?1.25:0.75):Math.max(0,Math.min(2,r.won?1+mg:1-mg)));
     r.cp=10*(0.32*adr[i]+0.21*kda[i]+0.16*rf+0.10*mv[i]+0.10*sur[i]+0.05*en[i]+0.06*cl[i]);r.c2=r.cp;
   });
-  var tk=Object.keys(m.teams);
-  if(tk.length==2){var A=m.teams[tk[0]],B=m.teams[tk[1]];if(A.length!=B.length){var sm=A.length<B.length?A:B,bg=sm===A?B:A,ts=function(t){return t.reduce(function(a,r){return a+r.cp*0.7},0)},df=ts(bg)-ts(sm);if(df>0){var bo=Math.min(0.5,0.15*df)/0.7;sm.forEach(function(r){r.c2=r.cp+bo})}}}
 }
 function build(d){
   var M=d.maclar||[],H=M[0]||[];
@@ -142,6 +140,13 @@ function build(d){
     var p=P[n]||{name:n,n:0,k:0,d:0,dmg:0,a:0,w:0,bk:0,bd:0,ba:0,bdm:0};
     p.score=score[n];p.ns=ns[n]===undefined?null:ns[n];var cl=(cs[n]||[]).sort(function(a,b){return b.id-a.id}).slice(0,10);p.cs2=cl.length?cl.reduce(function(a,b){return a+b.w},0)/cl.length*0.7:null;p.cs=cl.length?cl.reduce(function(a,b){return a+b.v},0)/cl.length*0.7:null;p.games=games[n]||p.n;return p;
   }).sort(function(a,b){return b.score-a.score});
+  var gp={};S.players.forEach(function(q){gp[q.name]=q.cs||0});
+  var c2l={};
+  Object.keys(mm).forEach(function(k){var m=mm[k],tk=Object.keys(m.teams);
+    if(tk.length==2){var A=m.teams[tk[0]],B=m.teams[tk[1]],g=function(t){return t.reduce(function(a,r){return a+(gp[r.name]||0)},0)},ga=g(A),gb=g(B),df=Math.abs(ga-gb);
+      if(df>0.049){var lo=ga<gb?A:B,bo=Math.min(0.5,0.15*df)/0.7;lo.forEach(function(r){r.c2=r.cp+bo})}}
+    if(m.valid)m.rows.forEach(function(r){(c2l[r.name]=c2l[r.name]||[]).push({id:+m.id,w:r.c2})})});
+  S.players.forEach(function(q){var l=(c2l[q.name]||[]).sort(function(a,b){return b.id-a.id}).slice(0,10);q.cs2=l.length?l.reduce(function(a,b){return a+b.w},0)/l.length*0.7:null});
   S.matches=Object.keys(mm).map(function(k){return mm[k]}).sort(function(a,b){return b.id-a.id});
 }
 
