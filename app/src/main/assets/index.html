@@ -95,8 +95,10 @@ function cScore(m){
       en=ratio(function(r){return r.en/R}),cl=ratio(function(r){return r.cl/R});
   rs.forEach(function(r,i){
     var rf=!m.win?1:(mg===null?(r.won?1.25:0.75):Math.max(0,Math.min(2,r.won?1+mg:1-mg)));
-    r.cp=10*(0.32*adr[i]+0.21*kda[i]+0.16*rf+0.10*mv[i]+0.10*sur[i]+0.05*en[i]+0.06*cl[i]);r.c2=r.cp+r.bn;
+    r.cp=10*(0.32*adr[i]+0.21*kda[i]+0.16*rf+0.10*mv[i]+0.10*sur[i]+0.05*en[i]+0.06*cl[i]);r.c2=r.cp;
   });
+  var tk=Object.keys(m.teams);
+  if(tk.length==2){var A=m.teams[tk[0]],B=m.teams[tk[1]];if(A.length!=B.length){var sm=A.length<B.length?A:B,bg=sm===A?B:A,ts=function(t){return t.reduce(function(a,r){return a+r.cp*0.7},0)},df=ts(bg)-ts(sm);if(df>0){var bo=Math.min(0.5,0.15*df)/0.7;sm.forEach(function(r){r.c2=r.cp+bo})}}}
 }
 function build(d){
   var M=d.maclar||[],H=M[0]||[];
