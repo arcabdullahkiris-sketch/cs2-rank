@@ -187,10 +187,13 @@ function vOyunlar(){
     if(String(S.open)===String(m.id)){
       var TF=[function(r){return r.perf},function(r){return r.np===null?0:r.np},function(r){return r.cp},function(r){return r.c2}];
       var tot=function(t,i){return m.teams[t].reduce(function(a,r){return a+TF[i](r)*0.7},0)};
+      var PK=['score','ns','cs','cs2'];
+      var gt=function(t,i){return m.teams[t].reduce(function(a,r){var p=S.players.filter(function(q){return q.name===r.name})[0];return a+((p&&p[PK[i]]!==null&&p[PK[i]]!==undefined)?p[PK[i]]:0)},0)};
       tk.forEach(function(t,ti){
         var rows=m.teams[t].slice().sort(function(x,y){return y.perf-x.perf});
         h+='<table><tr><th>'+'<span style="font-size:18px;color:#fff">Takım '+(ti+1)+(ts(t)!==null?' · '+ts(t)+' round':'')+'</span>'+(m.win===t?' 🏆':'')+'</th><th>K</th><th>Ö</th><th>A</th><th>Hasar</th><th>Eski</th><th>Yeni</th><th>C</th><th>C2</th></tr>'+
-        rows.map(function(r){return '<tr><td>'+esc(r.name)+'</td><td>'+r.k+'</td><td>'+r.d+'</td><td>'+r.a+'</td><td>'+r.dmg+'</td><td>'+f1(r.perf*0.7)+'</td><td>'+(r.np===null?'–':f1(r.np*0.7))+'</td><td>'+f1(r.cp*0.7)+'</td><td>'+f1(r.c2*0.7)+'</td></tr>'}).join('')+(function(){var o=tk[1-ti]||t,c='',any=false;for(var i=0;i<4;i++){var d=tot(t,i)-tot(o,i);if(d>0.049)any=true;c+='<td style="font-weight:700;color:#4ade80">'+(d>0.049?'+'+f1(d):'')+'</td>'}return any?'<tr><td>Fark</td><td></td><td></td><td></td><td></td>'+c+'</tr>':''})()+'</table>';
+        (function(){var o=tk[1-ti]||t,c='',any=false;for(var i=0;i<4;i++){var d=gt(t,i)-gt(o,i);if(d>0.049)any=true;c+='<td style="font-weight:700;color:#4ade80">'+(d>0.049?'+'+f1(d):'')+'</td>'}return any?'<tr><td style="color:#4ade80">Fark</td><td></td><td></td><td></td><td></td>'+c+'</tr>':''})()+
+        rows.map(function(r){return '<tr><td>'+esc(r.name)+'</td><td>'+r.k+'</td><td>'+r.d+'</td><td>'+r.a+'</td><td>'+r.dmg+'</td><td>'+f1(r.perf*0.7)+'</td><td>'+(r.np===null?'–':f1(r.np*0.7))+'</td><td>'+f1(r.cp*0.7)+'</td><td>'+f1(r.c2*0.7)+'</td></tr>'}).join('')+'</table>';
       });
     }
     return h+'</div>';
