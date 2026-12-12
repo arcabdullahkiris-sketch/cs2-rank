@@ -99,8 +99,8 @@ function cScore(m){
   rs.forEach(function(r){if(r.rp>R)R=r.rp;td+=r.d;if(r.sk&&r.sk.length==2&&!r0){r0=r;sk=(+r.sk[0])+(+r.sk[1])}});
   if(!R)R=sk||Math.max(10,Math.round(td/(0.7*n)));
   var mg=(sk&&m.win)?Math.abs(r0.sk[0]-r0.sk[1])/sk:null;
-  function ratio(f){var v=rs.map(f);if(v.some(function(x){return x===null}))return v.map(function(){return 1});var av=v.reduce(function(a,b){return a+b},0)/n;if(!(av>0))return v.map(function(){return 1});return v.map(function(x){return Math.min(2,x/av)})}
-  var adr=ratio(function(r){return r.dmg/R}),kda=ratio(function(r){return (r.k+r.a)/Math.max(r.d,1)}),
+  function ratio(f,nc){var v=rs.map(f);if(v.some(function(x){return x===null}))return v.map(function(){return 1});var av=v.reduce(function(a,b){return a+b},0)/n;if(!(av>0))return v.map(function(){return 1});return v.map(function(x){return nc?x/av:Math.min(2,x/av)})}
+  var adr=ratio(function(r){return r.dmg/R},1),kda=ratio(function(r){return (r.k+r.a)/Math.max(r.d,1)},1),
       sur=ratio(function(r){return Math.max(0,R-r.d)/R}),mv=ratio(function(r){return r.mvp===null?null:r.mvp/R}),
       en=ratio(function(r){return r.en/R}),cl=ratio(function(r){return r.cl/R});
   rs.forEach(function(r,i){
