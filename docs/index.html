@@ -91,7 +91,7 @@ var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function f1(x){return (Math.round(x*10)/10).toFixed(1).replace('.',',')}
 function f2(x){return (Math.round(x*100)/100).toFixed(2).replace('.',',')}
-var MUL=0.6;
+var MUL=0.57;
 function col(sc){return sc>8.5?'b':(sc>=7?'g':(sc>=4?'o':'r'))}
 
 function cScore(m){
