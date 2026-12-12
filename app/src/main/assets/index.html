@@ -182,7 +182,7 @@ function vOyuncular(){
     '<div style="flex:1;min-width:0"><div class="name">'+esc(p.name)+(p.games<15?'<span class="tag">GEÇİCİ</span>':'')+'</div></div>'+
     '<div class="score '+col(p.score)+'">'+f1(p.score)+'</div></div>';
     if(op)h+='<div class="sub" style="margin-top:6px">'+p.games+' geçerli maç</div><div class="bar"><div class="'+col(p.score)+'" style="width:'+Math.min(100,p.score*10)+'%;background:currentColor"></div></div>'+
-    '<div class="stats"><div class="stat"><b>'+adr+'</b><i>HASAR/MAÇ</i></div><div class="stat"><b>'+f2(kd)+'</b><i>K/D</i></div><div class="stat"><b>%'+win+'</b><i>WİN</i></div></div>';
+    '<div class="stats"><div class="stat"><b>'+adr+'</b><i>ORT. HASAR</i></div><div class="stat"><b>'+(p.n?f1(p.k/p.n):'0')+'</b><i>ORT. KILL</i></div><div class="stat"><b>'+f2((p.k+p.a)/Math.max(p.d,1))+'</b><i>KDA</i></div><div class="stat"><b>%'+win+'</b><i>WİN</i></div></div>';
     return h+'</div>';
   }).join('');
 }
