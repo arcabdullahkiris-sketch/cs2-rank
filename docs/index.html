@@ -97,12 +97,13 @@ function build(d){
   var M=d.maclar||[],H=M[0]||[];
   function ix(p){for(var i=0;i<H.length;i++){if(String(H[i]).indexOf(p)===0)return i}return -1}
   var iM=ix('Maç'),iT=ix('Takım'),iO=ix('Oyuncu'),iK=ix('Öldürme'),iD=ix('Ölüm'),iH=ix('Hasar'),iA=ix('Asist'),
-      iW=ix('Takım kazandı'),iTa=ix('Tarih'),iSa=ix('Saat'),iHa=ix('Harita'),iSk=ix('Skor'),iN=ix('Oyuncu (ana'),iP=ix('Performans (bonuslu)');
+      iW=ix('Takım kazandı'),iTa=ix('Tarih'),iSa=ix('Saat'),iHa=ix('Harita'),iSk=ix('Skor'),iN=ix('Oyuncu (ana'),iP=ix('Performans (bonuslu)'),iNp=ix('Yeni performans');
   if(iP<0)iP=ix('Maç performansı');
   var valid={},s4=d.sayfa4||[];
   for(var i=1;i<s4.length;i++){if(s4[i][0]!==''&&Number(s4[i][5])===1)valid[s4[i][0]]=1}
   var score={},games={};
   (d.final||[]).slice(1).forEach(function(r){if(r[0]!==''&&r[0]!==undefined&&r[2]!==''){score[r[0]]=Number(r[2]);games[r[0]]=Number(r[1])}});
+  var ns={};(d.kars||[]).slice(1).forEach(function(r){if(r[0]!==''&&r[2]!==''&&r[2]!==undefined)ns[r[0]]=Number(r[2])});
   var mm={},P={};
   for(var r=1;r<M.length;r++){
     var x=M[r];if(x[iM]===''||x[iM]===undefined)continue;
@@ -110,7 +111,7 @@ function build(d){
     var m=mm[id]||(mm[id]={id:id,teams:{},rows:[],valid:!!valid[id],win:null,dt:''});
     if(!m.dt&&iTa>=0&&x[iTa]!==''&&x[iTa]!==undefined){var tv=x[iTa];if(typeof tv==='number'||/^\d+(\.\d+)?$/.test(String(tv))){var ms=Math.round((Number(tv)-25569)*86400000),dd=new Date(ms),z=function(n){return(n<10?'0':'')+n};m.dt=z(dd.getUTCDate())+'.'+z(dd.getUTCMonth()+1)+'.'+dd.getUTCFullYear()+((ms%86400000)?' '+z(dd.getUTCHours())+':'+z(dd.getUTCMinutes()):'')}else if(/^\d{4}-\d\d-\d\dT/.test(String(tv))){var q=new Date(tv),z2=function(n){return(n<10?'0':'')+n};m.dt=z2(q.getDate())+'.'+z2(q.getMonth()+1)+'.'+q.getFullYear()+((q.getHours()||q.getMinutes())?' '+z2(q.getHours())+':'+z2(q.getMinutes()):'')}else m.dt=String(tv)}
     if(!m.map&&iHa>=0&&x[iHa]!==''&&x[iHa]!==undefined)m.map=String(x[iHa]).replace(/^de_/,'');
-    var row={sk:(iSk>=0&&x[iSk]!==''&&x[iSk]!==undefined)?String(x[iSk]).split('-'):null,name:name,team:x[iT],k:+x[iK]||0,d:+x[iD]||0,dmg:+x[iH]||0,a:+x[iA]||0,perf:+x[iP]||0,won:+x[iW]===1};
+    var row={sk:(iSk>=0&&x[iSk]!==''&&x[iSk]!==undefined)?String(x[iSk]).split('-'):null,name:name,team:x[iT],k:+x[iK]||0,d:+x[iD]||0,dmg:+x[iH]||0,a:+x[iA]||0,perf:+x[iP]||0,np:iNp>=0&&x[iNp]!==''&&x[iNp]!==undefined?+x[iNp]:null,won:+x[iW]===1};
     m.rows.push(row);(m.teams[row.team]=m.teams[row.team]||[]).push(row);
     if(row.won)m.win=row.team;
     if(m.valid&&x[iN]){
@@ -121,7 +122,7 @@ function build(d){
   }
   S.players=Object.keys(score).map(function(n){
     var p=P[n]||{name:n,n:0,k:0,d:0,dmg:0,a:0,w:0,bk:0,bd:0,ba:0,bdm:0};
-    p.score=score[n];p.games=games[n]||p.n;return p;
+    p.score=score[n];p.ns=ns[n]===undefined?null:ns[n];p.games=games[n]||p.n;return p;
   }).sort(function(a,b){return b.score-a.score});
   S.matches=Object.keys(mm).map(function(k){return mm[k]}).sort(function(a,b){return b.id-a.id});
 }
@@ -157,7 +158,8 @@ function vOyuncular(){
     var op=S.openP===p.name;
     var h='<div class="card" style="padding:10px 14px;cursor:pointer" onclick="S.openP=S.openP===this.dataset.n?null:this.dataset.n;render()" data-n="'+esc(p.name)+'"><div class="row"><div class="rank '+(i==0?'r1':'')+'">'+(i+1)+'</div>'+
     '<div style="flex:1;min-width:0"><div class="name">'+esc(p.name)+(p.games<10?'<span class="tag">GEÇİCİ</span>':'')+'</div></div>'+
-    '<div class="score '+col(p.score)+'">'+f1(p.score)+'</div></div>';
+    '<div style="text-align:right;line-height:1.1"><div class="score '+col(p.score)+'" style="font-size:22px">'+f1(p.score)+'</div><div class="sub">eski</div></div>'+
+    '<div style="text-align:right;line-height:1.1;margin-left:6px"><div class="score '+(p.ns===null?'':col(p.ns))+'" style="font-size:22px">'+(p.ns===null?'–':f1(p.ns))+'</div><div class="sub">yeni</div></div></div>';
     if(op)h+='<div class="sub" style="margin-top:6px">'+p.games+' geçerli maç</div><div class="bar"><div class="'+col(p.score)+'" style="width:'+Math.min(100,p.score*10)+'%;background:currentColor"></div></div>'+
     '<div class="stats"><div class="stat"><b>'+adr+'</b><i>HASAR/MAÇ</i></div><div class="stat"><b>'+f2(kd)+'</b><i>K/D</i></div><div class="stat"><b>%'+win+'</b><i>WİN</i></div></div>';
     return h+'</div>';
@@ -174,8 +176,8 @@ function vOyunlar(){
     if(String(S.open)===String(m.id)){
       tk.forEach(function(t){
         var rows=m.teams[t].slice().sort(function(x,y){return y.perf-x.perf});
-        h+='<table><tr><th>'+(ts(t)!==null?'<span style="font-size:18px;color:#fff">'+ts(t)+' round</span>':esc(t))+(m.win===t?' 🏆':'')+'</th><th>K</th><th>Ö</th><th>A</th><th>Hasar</th><th>Puan</th></tr>'+
-        rows.map(function(r){return '<tr><td>'+esc(r.name)+'</td><td>'+r.k+'</td><td>'+r.d+'</td><td>'+r.a+'</td><td>'+r.dmg+'</td><td>'+f1(r.perf*0.7)+'</td></tr>'}).join('')+'</table>';
+        h+='<table><tr><th>'+(ts(t)!==null?'<span style="font-size:18px;color:#fff">'+ts(t)+' round</span>':esc(t))+(m.win===t?' 🏆':'')+'</th><th>K</th><th>Ö</th><th>A</th><th>Hasar</th><th>Eski</th><th>Yeni</th></tr>'+
+        rows.map(function(r){return '<tr><td>'+esc(r.name)+'</td><td>'+r.k+'</td><td>'+r.d+'</td><td>'+r.a+'</td><td>'+r.dmg+'</td><td>'+f1(r.perf*0.7)+'</td><td>'+(r.np===null?'–':f1(r.np*0.7))+'</td></tr>'}).join('')+'</table>';
       });
     }
     return h+'</div>';
