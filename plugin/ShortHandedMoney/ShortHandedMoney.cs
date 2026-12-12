@@ -4,7 +4,7 @@ using CounterStrikeSharp.API.Modules.Cvars;
 
 namespace ShortHandedMoney;
 
-// Eksik oyunlu takima (orn. 4v5, 5v6, 6v7) her raunt basinda oyuncu basi 500$ ekler.
+// Eksik oyunlu takima (orn. 4v5, 5v6, 6v7) her raunt basinda oyuncu basi 350$ ekler.
 // Ilk raunt ve ikinci yarinin ilk raunt (tabanca raunt) haric.
 public class ShortHandedMoney : BasePlugin
 {
@@ -12,7 +12,7 @@ public class ShortHandedMoney : BasePlugin
     public override string ModuleVersion => "1.0.0";
     public override string ModuleAuthor => "4 Boyut";
 
-    private const int Bonus = 500;
+    private const int Bonus = 350;
 
     public override void Load(bool hotReload)
     {
