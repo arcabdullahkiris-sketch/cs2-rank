@@ -95,7 +95,7 @@ function cScore(m){
       en=ratio(function(r){return r.en/R}),cl=ratio(function(r){return r.cl/R});
   rs.forEach(function(r,i){
     var rf=!m.win?1:(mg===null?(r.won?1.25:0.75):Math.max(0,Math.min(2,r.won?1+mg:1-mg)));
-    r.cp=10*(0.32*adr[i]+0.21*kda[i]+0.16*rf+0.10*mv[i]+0.10*sur[i]+0.05*en[i]+0.06*cl[i]);r.c2=r.cp;
+    r.cp=10/0.99*(0.35*adr[i]+0.23*kda[i]+0.10*rf+0.10*mv[i]+0.10*sur[i]+0.05*en[i]+0.06*cl[i]);r.c2=r.cp;
   });
 }
 function build(d){
