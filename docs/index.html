@@ -27,7 +27,7 @@ nav button.on{color:var(--or)}
 .name{font-weight:700;font-size:16px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sub{font-size:12px;color:var(--mut)}
 .score{font-size:26px;font-weight:800}
-.g{color:var(--gr)}.o{color:var(--or)}.r{color:var(--rd)}
+.g{color:var(--gr)}.o{color:var(--or)}.r{color:var(--rd)}.b{color:#4da3ff}
 .tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px;background:rgba(255,201,60,.15);color:var(--yl);margin-left:6px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .stat{background:var(--card2);border-radius:12px;padding:8px;text-align:center}
@@ -91,7 +91,8 @@ var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function f1(x){return (Math.round(x*10)/10).toFixed(1).replace('.',',')}
 function f2(x){return (Math.round(x*100)/100).toFixed(2).replace('.',',')}
-function col(sc){return sc>=7.5?'g':(sc>=5.5?'o':'r')}
+var MUL=0.6;
+function col(sc){return sc>8.5?'b':(sc>=7?'g':(sc>=4?'o':'r'))}
 
 function cScore(m){
   var rs=m.rows,n=rs.length,R=0,td=0,sk=0,r0=null;
@@ -138,7 +139,7 @@ function build(d){
   Object.keys(mm).forEach(function(k){var m=mm[k];cScore(m);if(m.valid)m.rows.forEach(function(r){(cs[r.name]=cs[r.name]||[]).push({id:+m.id,v:r.cp,w:r.c2})})});
   S.players=Object.keys(score).map(function(n){
     var p=P[n]||{name:n,n:0,k:0,d:0,dmg:0,a:0,w:0,bk:0,bd:0,ba:0,bdm:0};
-    p.score=score[n];p.ns=ns[n]===undefined?null:ns[n];var cl=(cs[n]||[]).sort(function(a,b){return b.id-a.id}).slice(0,10);p.cs2=cl.length?cl.reduce(function(a,b){return a+b.w},0)/cl.length*0.7:null;p.cs=cl.length?cl.reduce(function(a,b){return a+b.v},0)/cl.length*0.7:null;p.games=games[n]||p.n;return p;
+    p.score=score[n];p.ns=ns[n]===undefined?null:ns[n];var cl=(cs[n]||[]).sort(function(a,b){return b.id-a.id}).slice(0,10);p.cs2=cl.length?cl.reduce(function(a,b){return a+b.w},0)/cl.length*MUL:null;p.cs=cl.length?cl.reduce(function(a,b){return a+b.v},0)/cl.length*MUL:null;p.games=games[n]||p.n;return p;
   }).sort(function(a,b){return b.score-a.score});
   var gp={};S.players.forEach(function(q){gp[q.name]=q.cs||0});
   for(var it=0;it<6;it++){
@@ -146,10 +147,13 @@ function build(d){
     Object.keys(mm).forEach(function(k){var m=mm[k],tk=Object.keys(m.teams);
       m.rows.forEach(function(r){r.c2=r.cp});
       if(tk.length==2){var A=m.teams[tk[0]],B=m.teams[tk[1]],g=function(t){return t.reduce(function(a,r){return a+(gp[r.name]||0)},0)},ga=g(A),gb=g(B),df=Math.abs(ga-gb);
-        if(df>0.049){var lo=ga<gb?A:B,bo=Math.min(0.5,0.10*df)/0.7;lo.forEach(function(r){r.c2=r.cp+bo})}}
+        if(df>0.049){var lo=ga<gb?A:B,bo=Math.min(0.5,0.10*df)/MUL;lo.forEach(function(r){r.c2=r.cp+bo})}}
       if(m.valid)m.rows.forEach(function(r){(c2l[r.name]=c2l[r.name]||[]).push({id:+m.id,w:r.c2})})});
-    S.players.forEach(function(q){var l=(c2l[q.name]||[]).sort(function(a,b){return b.id-a.id}).slice(0,10);q.cs2=l.length?l.reduce(function(a,b){return a+b.w},0)/l.length*0.7:null;if(q.cs2!==null)gp[q.name]=q.cs2});
+    S.players.forEach(function(q){var l=(c2l[q.name]||[]).sort(function(a,b){return b.id-a.id}).slice(0,10);q.cs2=l.length?l.reduce(function(a,b){return a+b.w},0)/l.length*MUL:null;if(q.cs2!==null)gp[q.name]=q.cs2});
   }
+  S.players.forEach(function(q){if(q.cs2!==null&&q.cs2!==undefined)q.score=q.cs2});
+  S.players.sort(function(a,b){return b.score-a.score});
+  Object.keys(mm).forEach(function(k){mm[k].rows.forEach(function(r){r.perf=r.c2})});
   S.matches=Object.keys(mm).map(function(k){return mm[k]}).sort(function(a,b){return b.id-a.id});
 }
 
@@ -184,10 +188,7 @@ function vOyuncular(){
     var op=S.openP===p.name;
     var h='<div class="card" style="padding:10px 14px;cursor:pointer" onclick="S.openP=S.openP===this.dataset.n?null:this.dataset.n;render()" data-n="'+esc(p.name)+'"><div class="row"><div class="rank '+(i==0?'r1':'')+'">'+(i+1)+'</div>'+
     '<div style="flex:1;min-width:0"><div class="name">'+esc(p.name)+(p.games<10?'<span class="tag">GEÇİCİ</span>':'')+'</div></div>'+
-    '<div style="text-align:right;line-height:1.1"><div class="score '+col(p.score)+'" style="font-size:22px">'+f1(p.score)+'</div><div class="sub">eski</div></div>'+
-    '<div style="text-align:right;line-height:1.1;margin-left:6px"><div class="score '+(p.ns===null?'':col(p.ns))+'" style="font-size:22px">'+(p.ns===null?'–':f1(p.ns))+'</div><div class="sub">yeni</div></div>'+
-    '<div style="text-align:right;line-height:1.1;margin-left:6px"><div class="score '+(p.cs===null?'':col(p.cs))+'" style="font-size:22px">'+(p.cs===null?'–':f1(p.cs))+'</div><div class="sub">C</div></div>'+
-    '<div style="text-align:right;line-height:1.1;margin-left:6px"><div class="score '+(p.cs2===null?'':col(p.cs2))+'" style="font-size:22px">'+(p.cs2===null?'–':f1(p.cs2))+'</div><div class="sub">C2</div></div></div>';
+    '<div class="score '+col(p.score)+'">'+f1(p.score)+'</div></div>';
     if(op)h+='<div class="sub" style="margin-top:6px">'+p.games+' geçerli maç</div><div class="bar"><div class="'+col(p.score)+'" style="width:'+Math.min(100,p.score*10)+'%;background:currentColor"></div></div>'+
     '<div class="stats"><div class="stat"><b>'+adr+'</b><i>HASAR/MAÇ</i></div><div class="stat"><b>'+f2(kd)+'</b><i>K/D</i></div><div class="stat"><b>%'+win+'</b><i>WİN</i></div></div>';
     return h+'</div>';
@@ -202,15 +203,12 @@ function vOyunlar(){
     var skl=(ts(tk[0])!==null&&tk[1])?'<div style="font-size:22px;font-weight:800;color:#fff;margin-top:4px">'+(m.map?m.map.toUpperCase()+'  ':'')+ts(tk[0])+' – '+ts(tk[1])+'</div>':'';
     var h='<div class="card" onclick="S.open=S.open===\''+m.id+'\'?null:\''+m.id+'\';render()"><div class="mhead"><div><div class="vs">'+a.length+' vs '+b.length+'</div><div class="sub">'+(m.dt?m.dt+' · ':'')+'Maç '+m.id+'</div>'+skl+'</div>'+(m.valid?'<span class="ok">GEÇERLİ</span>':'<span class="no">GEÇERSİZ</span>')+'</div>';
     if(String(S.open)===String(m.id)){
-      var TF=[function(r){return r.perf},function(r){return r.np===null?0:r.np},function(r){return r.cp},function(r){return r.c2}];
-      var tot=function(t,i){return m.teams[t].reduce(function(a,r){return a+TF[i](r)*0.7},0)};
-      var PK=['score','ns','cs','cs2'];
-      var gt=function(t,i){return m.teams[t].reduce(function(a,r){var p=S.players.filter(function(q){return q.name===r.name})[0];return a+((p&&p[PK[i]]!==null&&p[PK[i]]!==undefined)?p[PK[i]]:0)},0)};
+      var gt=function(t){return m.teams[t].reduce(function(a,r){var p=S.players.filter(function(q){return q.name===r.name})[0];return a+(p?p.score:0)},0)};
       tk.forEach(function(t,ti){
         var rows=m.teams[t].slice().sort(function(x,y){return y.perf-x.perf});
-        h+='<table><tr><th>'+'<span style="font-size:18px;color:#fff">'+(ts(t)!==null?ts(t)+' round':'Takım '+(ti+1))+'</span>'+(m.win===t?' 🏆':'')+'</th><th>K</th><th>Ö</th><th>A</th><th>Hasar</th><th>Eski</th><th>Yeni</th><th>C</th><th>C2</th></tr>'+
-        (function(){var o=tk[1-ti]||t,c='',any=false;for(var i=0;i<4;i++){var d=gt(t,i)-gt(o,i);if(d>0.049)any=true;c+='<td style="font-weight:700;color:#4ade80">'+(d>0.049?'+'+f1(d):'')+'</td>'}return any?'<tr><td style="color:#4ade80">Fark</td><td></td><td></td><td></td><td></td>'+c+'</tr>':''})()+
-        rows.map(function(r){return '<tr><td>'+esc(r.name)+'</td><td>'+r.k+'</td><td>'+r.d+'</td><td>'+r.a+'</td><td>'+r.dmg+'</td><td>'+f1(r.perf*0.7)+'</td><td>'+(r.np===null?'–':f1(r.np*0.7))+'</td><td>'+f1(r.cp*0.7)+'</td><td>'+f1(r.c2*0.7)+'</td></tr>'}).join('')+'</table>';
+        h+='<table><tr><th>'+'<span style="font-size:18px;color:#fff">'+(ts(t)!==null?ts(t)+' round':'Takım '+(ti+1))+'</span>'+(m.win===t?' 🏆':'')+'</th><th>K</th><th>Ö</th><th>A</th><th>Hasar</th><th>Puan</th></tr>'+
+        (function(){var o=tk[1-ti]||t,d=gt(t)-gt(o);return d>0.049?'<tr><td style="color:#4ade80">Fark</td><td></td><td></td><td></td><td></td><td style="font-weight:700;color:#4ade80">+'+f1(d)+'</td></tr>':''})()+
+        rows.map(function(r){return '<tr><td>'+esc(r.name)+'</td><td>'+r.k+'</td><td>'+r.d+'</td><td>'+r.a+'</td><td>'+r.dmg+'</td><td class="'+col(r.c2*MUL)+'">'+f1(r.c2*MUL)+'</td></tr>'}).join('')+'</table>';
       });
     }
     return h+'</div>';
