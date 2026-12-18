@@ -485,16 +485,6 @@ function vIstatistik(){
     h+='<h2>HARİTALAR</h2><div class="card">'+S.maps.map(function(o){
       return '<div class="rec"><span>'+esc(o.name.toUpperCase())+'</span><span><b>'+o.n+'</b> maç'+(o.v!==o.n?' · '+o.v+' puanlı':'')+'</span></div>'}).join('')+'</div>';
   }
-  h+='<h2>OYUNCU İSTATİSTİKLERİ</h2>';
-  h+=ps.map(function(p){
-    var win=p.n?Math.round(100*p.w/p.n):0,g=p.games||p.n,tmp=g<15;
-    var fm=p.form||[],tr='';
-    if(fm.length>=6){var a=fm.slice(-5),b=fm.slice(0,-5),av=function(x){return x.reduce(function(s,y){return s+y},0)/x.length},d=av(a)-av(b);tr='<span class="'+(d>=0?'g':'r')+'" style="font-size:12px;margin-left:6px">'+(d>=0?'▲ +':'▼ ')+f1(d)+'</span>'}
-    var mv=p.mvn?f2(p.mv/p.mvn):'–';
-    return '<div class="card"><div class="row"><div class="name">'+esc(p.name)+'<div class="sub" style="margin-top:2px">'+g+' maç'+(tmp?' · <span style="color:#f5c542">GEÇİCİ</span>':'')+'</div></div><div class="sub">PUAN</div><div class="score '+col(p.score)+'" style="font-size:22px">'+f1(p.score)+'</div></div>'+
-    pDetay(p)+
-    '</div>';
-  }).join('');
   return h;
 }
 
