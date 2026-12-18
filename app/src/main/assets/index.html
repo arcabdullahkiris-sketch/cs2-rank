@@ -86,6 +86,7 @@ th:first-child,td:first-child{text-align:left}
 #gv img,#gv iframe{flex:1;width:100%;border:0;object-fit:contain;min-height:0}
 @media(min-width:900px){.ggrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
 .gnight{margin-bottom:16px}.gnh{display:flex;align-items:center;justify-content:space-between;margin:0 2px 6px;font-weight:800}.gnh button{background:var(--card2);color:var(--or);border:1px dashed var(--or);border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px}.gstrip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.gstrip .gi{flex:0 0 108px;width:108px;aspect-ratio:1}.gnew{display:flex;gap:8px;margin-bottom:12px}.gnew input{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg,#fff);font-size:14px}.gnew button{padding:11px 14px;border-radius:12px;border:0;background:var(--or);color:#1a1000;font-weight:800}
+.ganame{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg,#fff);font-size:14px;margin-bottom:8px}.gcap{font-size:12px;margin:3px 2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gcell{min-width:0}
 </style>
 </head>
 <body>
@@ -233,11 +234,12 @@ h+='<div class="gnew"><input type="date" id="gnd" value="'+(S.gd||'')+'"><button
 return h+ds.map(function(d){var it=g[d]||[];return '<div class="gnight"><div class="gnh"><span>'+(d?gTar(d):'Tarihsiz')+'</span>'+(d?'<button onclick="gEkle(\''+d+'\')">+ ekle</button>':'')+'</div>'+(it.length?'<div class="gstrip">'+it.map(function(p){return gThumb(p[0],p[1])}).join('')+'</div>':'<div class="sub" style="margin:0 2px">Henüz yok</div>')+'</div>'}).join('')}
 function vGaleri(){var f=S.gf,a=S.gal[f];
 var h='<div class="gtabs"><button class="'+(f==='gece'?'on':'')+'" onclick="gSec(\'gece\')">Oyun Gecesi</button><button class="'+(f==='ani'?'on':'')+'" onclick="gSec(\'ani\')">Oyun İçi Anlar</button></div>'+
-(f==='gece'?'':'<label class="gadd" for="gfile">+ Fotoğraf / video ekle</label>')+(S.gmsg?'<div class="sub" style="margin:0 2px 10px">'+esc(S.gmsg)+'</div>':'');
+(f==='gece'?'':'<input class="ganame" id="gan" placeholder="Anın ismi (zorunlu)" maxlength="60" value="'+esc(S.gan||'')+'"><div class="gadd" onclick="gAniEkle()">+ Fotoğraf / video ekle</div>')+(S.gmsg?'<div class="sub" style="margin:0 2px 10px">'+esc(S.gmsg)+'</div>':'');
 if(!a)return h+'<div class="empty">Yükleniyor…</div>';
 if(f==='gece')return vGece(a,h);
 if(!a.length)return h+'<div class="empty">Henüz bir şey yok</div>';
-return h+'<div class="ggrid">'+a.map(function(x,i){return '<div class="gi" onclick="gAc('+i+')"><img loading="lazy" src="https://drive.google.com/thumbnail?id='+x.id+'&sz=w400">'+(x.m.indexOf('video')===0?'<i>▶ video</i>':'')+'</div>'}).join('')+'</div>'}
+return h+'<div class="ggrid">'+a.map(function(x,i){return '<div class="gcell">'+gThumb(x,i)+'<div class="gcap">'+esc((x.n||'').replace(/\.[^.]+$/,''))+'</div></div>'}).join('')+'</div>'}
+function gAniEkle(){var v=(document.getElementById('gan').value||'').trim();if(!v){S.gmsg='Önce anın ismini yazın';render();setTimeout(function(){var e=document.getElementById('gan');if(e)e.focus()},50);return}S.gan=v;document.getElementById('gfile').click()}
 function gAc(i){var x=S.gal[S.gf][i],v=document.getElementById('gv');
 var el=x.m.indexOf('video')===0?'<iframe src="https://drive.google.com/file/d/'+x.id+'/preview" allow="autoplay;fullscreen" allowfullscreen></iframe>':'<img src="https://drive.google.com/thumbnail?id='+x.id+'&sz=w1600">';
 v.innerHTML='<button onclick="gKapat()">Kapat</button>'+el;v.className='on';S.gview=1}
@@ -246,9 +248,9 @@ function gB64(b){return new Promise(function(ok,no){var r=new FileReader();r.onl
 function gKucult(file){return new Promise(function(ok,no){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){var m=1600,w=im.width,h=im.height,s=Math.min(1,m/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82).split(',')[1])};im.onerror=no;im.src=u})}
 async function gYukle(inp){var fs=[].slice.call(inp.files);inp.value='';var f=S.gf,n=0;
 for(var i=0;i<fs.length;i++){var x=fs[i];S.gmsg='Yükleniyor '+(i+1)+'/'+fs.length+'…';if(S.tab==='galeri')render();
-try{var isv=x.type.indexOf('video')===0,data,mime=x.type,name=x.name;var gdd=S.gd;
+try{var isv=x.type.indexOf('video')===0,data,mime=x.type,name=x.name;var ganv=S.gan;var gdd=S.gd;
 if(isv){if(x.size>20*1024*1024){S.gmsg=x.name+' çok büyük (en çok 20 MB video)';continue}data=await gB64(x)}
-else{data=await gKucult(x);mime='image/jpeg';name=name.replace(/\.[^.]+$/,'')+'.jpg'}
+else{data=await gKucult(x);mime='image/jpeg';name=name.replace(/\.[^.]+$/,'')+'.jpg'}if(f==='ani'&&ganv){var ex=(name.match(/\.[^.]+$/)||[''])[0];name=ganv+(fs.length>1?' '+(i+1):'')+ex}
 var r=await fetch(GURL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:GKEY,f:f,name:(f==='gece'&&gdd?gdd+'__':'')+name,mime:mime,data:data})});var j=await r.json();if(j.id)n++;else S.gmsg='Hata: '+(j.err||'bilinmiyor')}catch(e){S.gmsg='Yükleme olmadı: '+e}}
 if(n)S.gmsg=n+' dosya eklendi';if(S.tab==='galeri')render();gYenile()}
 
