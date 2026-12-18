@@ -235,15 +235,19 @@ S.gf='gece';S.gal={};S.gmsg='';
 function gYenile(){var f=S.gf;fetch(GURL+'?k='+GKEY+'&f='+f).then(function(r){return r.json()}).then(function(a){S.gal[f]=Array.isArray(a)?a:[];if(S.tab==='galeri')render()}).catch(function(){S.gmsg='Bağlantı yok';if(S.tab==='galeri')render()})}
 function gSec(f){S.gf=f;S.gmsg='';render();gYenile()}
 
-var GAY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],NIGHTS=['2026-12-05','2026-11-07','2026-10-03','2026-09-05'];S.gd='';
+var GAY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],NIGHTS=[];S.gd='';
 function gTar(d){var p=d.split('-');return +p[2]+' '+GAY[+p[1]-1]+' '+p[0]}
 function gThumb(x,i){return '<div class="gi" onclick="gAc('+i+')"><img loading="lazy" src="https://drive.google.com/thumbnail?id='+x.id+'&sz=w400">'+(x.m.indexOf('video')===0?'<i>▶ video</i>':'')+'</div>'}
+function gMed(x){return x.m&&(x.m.indexOf('image')===0||x.m.indexOf('video')===0)}
+function gNightSil(d){S.gdel=null;S.gdnight=d;gSilAc('Bu geceyi ve içindeki tüm dosyaları silmek için giriş yapın')}
 function gEkle(d){S.gd=d;document.getElementById('gfile').click()}
-function gYeniGece(){var v=document.getElementById('gnd').value;if(!v){S.gmsg='Önce tarih seçin';render();return}gEkle(v)}
-function vGece(a,h){var g={},ds=NIGHTS.slice();a.forEach(function(x,i){var m=/^(\d{4}-\d{2}-\d{2})__/.exec(x.n||''),d=m?m[1]:'';(g[d]=g[d]||[]).push([x,i]);if(d&&ds.indexOf(d)<0)ds.push(d)});
+function gYeniGece(){var v=document.getElementById('gnd').value;if(!v){S.gmsg='Önce tarih seçin';render();return}
+if((S.gal.gece||[]).some(function(x){return (x.n||'').indexOf(v+'__')===0})){S.gmsg='Bu gece zaten var';render();return}
+S.gmsg='Gece ekleniyor…';render();fetch(GURL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:GKEY,f:'gece',name:v+'__.night',mime:'text/plain',data:btoa('x')})}).then(function(r){return r.json()}).then(function(j){S.gmsg=j.id?'Gece eklendi':'Hata';gYenile()}).catch(function(){S.gmsg='Bağlantı yok';render()})}
+function vGece(a,h){var g={},ds=NIGHTS.slice();a.forEach(function(x,i){var m=/^(\d{4}-\d{2}-\d{2})__/.exec(x.n||''),d=m?m[1]:'';(g[d]=g[d]||[]);if(gMed(x))g[d].push([x,i]);if(d&&ds.indexOf(d)<0)ds.push(d)});
 ds.sort().reverse();if(g['']&&ds.indexOf('')<0)ds.push('');
 h+='<div class="gnew"><input type="date" id="gnd" value="'+(S.gd||'')+'"><button onclick="gYeniGece()">+ Yeni gece</button></div>';
-return h+ds.map(function(d){var it=g[d]||[];return '<div class="gnight"><div class="gnh"><span>'+(d?gTar(d):'Tarihsiz')+'</span>'+(d?'<button onclick="gEkle(\''+d+'\')">+ ekle</button>':'')+'</div>'+(it.length?'<div class="gstrip">'+it.map(function(p){return gThumb(p[0],p[1])}).join('')+'</div>':'<div class="sub" style="margin:0 2px">Henüz yok</div>')+'</div>'}).join('')}
+return h+ds.map(function(d){var it=g[d]||[];return '<div class="gnight"><div class="gnh"><span>'+(d?gTar(d):'Tarihsiz')+'</span>'+(d?'<span><button onclick="gEkle(\''+d+'\')">+ ekle</button> <button onclick="gNightSil(\''+d+'\')" style="color:#ff6b6b;border-color:#ff6b6b">Sil</button></span>':'')+'</div>'+(it.length?'<div class="gstrip">'+it.map(function(p){return gThumb(p[0],p[1])}).join('')+'</div>':'<div class="sub" style="margin:0 2px">Henüz yok</div>')+'</div>'}).join('')}
 function vGaleri(){var f=S.gf,a=S.gal[f];
 var h='<div class="gtabs"><button class="'+(f==='gece'?'on':'')+'" onclick="gSec(\'gece\')">Oyun Gecesi</button><button class="'+(f==='ani'?'on':'')+'" onclick="gSec(\'ani\')">Oyun İçi Anlar</button></div>'+
 (f==='gece'?'':'<input class="ganame" id="gan" placeholder="Anın ismi (zorunlu)" maxlength="60" value="'+esc(S.gan||'')+'"><div class="gadd" onclick="gAniEkle()">+ Fotoğraf / video ekle</div>')+(S.gmsg?'<div class="sub" style="margin:0 2px 10px">'+esc(S.gmsg)+'</div>':'');
@@ -252,22 +256,26 @@ if(f==='gece')return vGece(a,h);
 if(!a.length)return h+'<div class="empty">Henüz bir şey yok</div>';
 return h+'<div class="ggrid">'+a.map(function(x,i){return '<div class="gcell">'+gThumb(x,i)+'<div class="gcap">'+esc((x.n||'').replace(/\.[^.]+$/,''))+'</div></div>'}).join('')+'</div>'}
 function gAniEkle(){var v=(document.getElementById('gan').value||'').trim();if(!v){S.gmsg='Önce anın ismini yazın';render();setTimeout(function(){var e=document.getElementById('gan');if(e)e.focus()},50);return}S.gan=v;document.getElementById('gfile').click()}
-function gAc(i){var a=S.gal[S.gf],x=a[i],d=/^(\d{4}-\d{2}-\d{2})__/.exec(x.n||'');d=d?d[1]:null;S.gseq=[];a.forEach(function(y,j){var e=/^(\d{4}-\d{2}-\d{2})__/.exec(y.n||'');e=e?e[1]:null;if(S.gf!=='gece'||e===d)S.gseq.push(j)});S.gpos=S.gseq.indexOf(i);gShow();document.getElementById('gv').className='on';S.gview=1}
+function gAc(i){var a=S.gal[S.gf],x=a[i],d=/^(\d{4}-\d{2}-\d{2})__/.exec(x.n||'');d=d?d[1]:null;S.gseq=[];a.forEach(function(y,j){var e=/^(\d{4}-\d{2}-\d{2})__/.exec(y.n||'');e=e?e[1]:null;if(gMed(y)&&(S.gf!=='gece'||e===d))S.gseq.push(j)});S.gpos=S.gseq.indexOf(i);gShow();document.getElementById('gv').className='on';S.gview=1}
 function gShow(){var a=S.gal[S.gf],x=a[S.gseq[S.gpos]],v=document.getElementById('gv'),n=S.gseq.length,el;
 if(x.m.indexOf('video')===0)el='<video controls autoplay playsinline src="https://drive.usercontent.google.com/download?id='+x.id+'&export=download" onerror="gVidHata(this,\''+x.id+'\')"></video>';
 else el='<div class="gw" onclick="this.classList.toggle(\'z\')"><img src="https://drive.google.com/thumbnail?id='+x.id+'&sz=w2400"></div>';
 v.innerHTML='<button onclick="gKapat()">Kapat</button><button class="gd" onclick="gSilSor()">Sil</button><div class="gc">'+(S.gpos+1)+' / '+n+'</div>'+el+(n>1?'<button class="gn gp" onclick="gGit(-1)">‹</button><button class="gn gx" onclick="gGit(1)">›</button>':'')}
 function gVidHata(e,id){e.outerHTML='<iframe src="https://drive.google.com/file/d/'+id+'/preview" allow="autoplay;fullscreen" allowfullscreen></iframe>'}
 
-function gSilSor(){S.gdel=S.gseq[S.gpos];document.getElementById('gdu').value='';document.getElementById('gdp').value='';document.getElementById('gde').textContent='';document.getElementById('gdl').className='on';setTimeout(function(){document.getElementById('gdu').focus()},50)}
+function gSilSor(){S.gdnight=null;S.gdel=S.gseq[S.gpos];gSilAc('Silmek için giriş yapın')}
+function gSilAc(t){document.querySelector('#gdl b').textContent=t;document.getElementById('gdu').value='';document.getElementById('gdp').value='';document.getElementById('gde').textContent='';document.getElementById('gdl').className='on';setTimeout(function(){document.getElementById('gdu').focus()},50)}
 function gSilIptal(){document.getElementById('gdl').className=''}
 function gSilOk(){var u=document.getElementById('gdu').value.trim().toLowerCase(),p=document.getElementById('gdp').value,er=document.getElementById('gde');
 if(u!=='oyungecesi'||!p){er.textContent='Kullanıcı adı veya şifre yanlış';return false}
-var a=S.gal[S.gf],x=a[S.gdel];er.textContent='Siliniyor…';
-fetch(GURL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:GKEY,del:1,id:x.id,pw:p})}).then(function(r){return r.json()}).then(function(j){
-if(j.ok){gSilIptal();a.splice(S.gdel,1);S.gseq=S.gseq.filter(function(k){return k!==S.gdel}).map(function(k){return k>S.gdel?k-1:k});
-if(!S.gseq.length){gKapat()}else{if(S.gpos>=S.gseq.length)S.gpos=0;gShow()}render();S.gmsg='Silindi';gYenile()}
-else er.textContent=j.err==='pw'?'Kullanıcı adı veya şifre yanlış':'Hata: '+(j.err||'bilinmiyor')}).catch(function(){er.textContent='Bağlantı yok'});return false}
+var a=S.gal[S.gf],ids=[];
+if(S.gdnight){a.forEach(function(x){if((x.n||'').indexOf(S.gdnight+'__')===0)ids.push(x.id)})}else ids=[a[S.gdel].id];
+er.textContent='Siliniyor…';
+(async function(){try{for(var k=0;k<ids.length;k++){var r=await fetch(GURL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:GKEY,del:1,id:ids[k],pw:p})});var j=await r.json();if(!j.ok){er.textContent=j.err==='pw'?'Kullanıcı adı veya şifre yanlış':'Hata: '+(j.err||'bilinmiyor');if(k)gYenile();return}}
+gSilIptal();
+if(S.gdnight){S.gal[S.gf]=a.filter(function(x){return ids.indexOf(x.id)<0});S.gmsg='Gece silindi'}
+else{var di=S.gdel;a.splice(di,1);S.gseq=S.gseq.filter(function(q){return q!==di}).map(function(q){return q>di?q-1:q});if(!S.gseq.length){gKapat()}else{if(S.gpos>=S.gseq.length)S.gpos=0;gShow()}S.gmsg='Silindi'}
+render();gYenile()}catch(e){er.textContent='Bağlantı yok'}})();return false}
 function gGit(k){var n=S.gseq.length;S.gpos=(S.gpos+k+n)%n;gShow()}
 (function(){var sx=null;var v=document.getElementById('gv');v.addEventListener('touchstart',function(e){sx=e.touches.length===1?e.touches[0].clientX:null},{passive:true});v.addEventListener('touchend',function(e){if(sx===null||!S.gseq||S.gseq.length<2)return;var w=v.querySelector('.gw');if(w&&w.classList.contains('z')){sx=null;return}var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60)gGit(dx<0?1:-1)},{passive:true})})();
 function gKapat(){var v=document.getElementById('gv');v.className='';v.innerHTML='<button onclick="gKapat()">Kapat</button>';S.gview=0}
