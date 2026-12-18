@@ -94,6 +94,7 @@ main.dengeleme,main.istatistik{max-width:900px}
 #gv button{position:absolute;top:10px;right:10px;z-index:2;background:#000a;color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:700}
 #gv img,#gv iframe{flex:1;width:100%;border:0;object-fit:contain;min-height:0}
 @media(min-width:900px){.ggrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+.gnight{margin-bottom:16px}.gnh{display:flex;align-items:center;justify-content:space-between;margin:0 2px 6px;font-weight:800}.gnh button{background:var(--card2);color:var(--or);border:1px dashed var(--or);border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px}.gstrip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.gstrip .gi{flex:0 0 108px;width:108px;aspect-ratio:1}.gnew{display:flex;gap:8px;margin-bottom:12px}.gnew input{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg,#fff);font-size:14px}.gnew button{padding:11px 14px;border-radius:12px;border:0;background:var(--or);color:#1a1000;font-weight:800}
 </style>
 </head>
 <body>
@@ -229,10 +230,21 @@ var GURL='https://script.google.com/macros/s/AKfycbxu6bg-z3gCIFnK31LUhuEo7t2-t-l
 S.gf='gece';S.gal={};S.gmsg='';
 function gYenile(){var f=S.gf;fetch(GURL+'?k='+GKEY+'&f='+f).then(function(r){return r.json()}).then(function(a){S.gal[f]=Array.isArray(a)?a:[];if(S.tab==='galeri')render()}).catch(function(){S.gmsg='Bağlantı yok';if(S.tab==='galeri')render()})}
 function gSec(f){S.gf=f;S.gmsg='';render();gYenile()}
+
+var GAY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],NIGHTS=['2026-12-05','2026-11-07','2026-10-03','2026-09-05'];S.gd='';
+function gTar(d){var p=d.split('-');return +p[2]+' '+GAY[+p[1]-1]+' '+p[0]}
+function gThumb(x,i){return '<div class="gi" onclick="gAc('+i+')"><img loading="lazy" src="https://drive.google.com/thumbnail?id='+x.id+'&sz=w400">'+(x.m.indexOf('video')===0?'<i>▶ video</i>':'')+'</div>'}
+function gEkle(d){S.gd=d;document.getElementById('gfile').click()}
+function gYeniGece(){var v=document.getElementById('gnd').value;if(!v){S.gmsg='Önce tarih seçin';render();return}gEkle(v)}
+function vGece(a,h){var g={},ds=NIGHTS.slice();a.forEach(function(x,i){var m=/^(\d{4}-\d{2}-\d{2})__/.exec(x.n||''),d=m?m[1]:'';(g[d]=g[d]||[]).push([x,i]);if(d&&ds.indexOf(d)<0)ds.push(d)});
+ds.sort().reverse();if(g['']&&ds.indexOf('')<0)ds.push('');
+h+='<div class="gnew"><input type="date" id="gnd" value="'+(S.gd||'')+'"><button onclick="gYeniGece()">+ Yeni gece</button></div>';
+return h+ds.map(function(d){var it=g[d]||[];return '<div class="gnight"><div class="gnh"><span>'+(d?gTar(d):'Tarihsiz')+'</span>'+(d?'<button onclick="gEkle(\''+d+'\')">+ ekle</button>':'')+'</div>'+(it.length?'<div class="gstrip">'+it.map(function(p){return gThumb(p[0],p[1])}).join('')+'</div>':'<div class="sub" style="margin:0 2px">Henüz yok</div>')+'</div>'}).join('')}
 function vGaleri(){var f=S.gf,a=S.gal[f];
 var h='<div class="gtabs"><button class="'+(f==='gece'?'on':'')+'" onclick="gSec(\'gece\')">Oyun Gecesi</button><button class="'+(f==='ani'?'on':'')+'" onclick="gSec(\'ani\')">Oyun İçi Anlar</button></div>'+
-'<label class="gadd" for="gfile">+ Fotoğraf / video ekle</label>'+(S.gmsg?'<div class="sub" style="margin:0 2px 10px">'+esc(S.gmsg)+'</div>':'');
+(f==='gece'?'':'<label class="gadd" for="gfile">+ Fotoğraf / video ekle</label>')+(S.gmsg?'<div class="sub" style="margin:0 2px 10px">'+esc(S.gmsg)+'</div>':'');
 if(!a)return h+'<div class="empty">Yükleniyor…</div>';
+if(f==='gece')return vGece(a,h);
 if(!a.length)return h+'<div class="empty">Henüz bir şey yok</div>';
 return h+'<div class="ggrid">'+a.map(function(x,i){return '<div class="gi" onclick="gAc('+i+')"><img loading="lazy" src="https://drive.google.com/thumbnail?id='+x.id+'&sz=w400">'+(x.m.indexOf('video')===0?'<i>▶ video</i>':'')+'</div>'}).join('')+'</div>'}
 function gAc(i){var x=S.gal[S.gf][i],v=document.getElementById('gv');
@@ -243,10 +255,10 @@ function gB64(b){return new Promise(function(ok,no){var r=new FileReader();r.onl
 function gKucult(file){return new Promise(function(ok,no){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){var m=1600,w=im.width,h=im.height,s=Math.min(1,m/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82).split(',')[1])};im.onerror=no;im.src=u})}
 async function gYukle(inp){var fs=[].slice.call(inp.files);inp.value='';var f=S.gf,n=0;
 for(var i=0;i<fs.length;i++){var x=fs[i];S.gmsg='Yükleniyor '+(i+1)+'/'+fs.length+'…';if(S.tab==='galeri')render();
-try{var isv=x.type.indexOf('video')===0,data,mime=x.type,name=x.name;
+try{var isv=x.type.indexOf('video')===0,data,mime=x.type,name=x.name;var gdd=S.gd;
 if(isv){if(x.size>20*1024*1024){S.gmsg=x.name+' çok büyük (en çok 20 MB video)';continue}data=await gB64(x)}
 else{data=await gKucult(x);mime='image/jpeg';name=name.replace(/\.[^.]+$/,'')+'.jpg'}
-var r=await fetch(GURL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:GKEY,f:f,name:name,mime:mime,data:data})});var j=await r.json();if(j.id)n++;else S.gmsg='Hata: '+(j.err||'bilinmiyor')}catch(e){S.gmsg='Yükleme olmadı: '+e}}
+var r=await fetch(GURL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:GKEY,f:f,name:(f==='gece'&&gdd?gdd+'__':'')+name,mime:mime,data:data})});var j=await r.json();if(j.id)n++;else S.gmsg='Hata: '+(j.err||'bilinmiyor')}catch(e){S.gmsg='Yükleme olmadı: '+e}}
 if(n)S.gmsg=n+' dosya eklendi';if(S.tab==='galeri')render();gYenile()}
 
 function go(t){S.tab=t;S.open=null;render();$('main').scrollTop=0;if(t==='galeri'&&!S.gal[S.gf])gYenile()}
