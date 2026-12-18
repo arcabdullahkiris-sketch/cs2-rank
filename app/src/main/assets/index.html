@@ -225,7 +225,7 @@ window.onBack=function(){if(document.getElementById('gdl').className==='on'){gSi
 
 
 var GURL='https://script.google.com/macros/s/AKfycbxu6bg-z3gCIFnK31LUhuEo7t2-t-le7tqz3GJCLnY1mO8sFfDPK4S_-_nK3wP-WUJqbw/exec',GKEY='gal-Xp7mQ2vK9r';
-S.gf='gece';S.gal={};S.gmsg='';
+S.gf='ani';S.gal={};S.gmsg='';
 function gYenile(){var f=S.gf;fetch(GURL+'?k='+GKEY+'&f='+f).then(function(r){return r.json()}).then(function(a){S.gal[f]=Array.isArray(a)?a:[];if(S.tab==='galeri')render()}).catch(function(){S.gmsg='Bağlantı yok';if(S.tab==='galeri')render()})}
 function gSec(f){S.gf=f;S.gmsg='';render();gYenile()}
 
@@ -243,7 +243,7 @@ ds.sort().reverse();if(g['']&&ds.indexOf('')<0)ds.push('');
 h+='<div class="gnew"><input type="date" id="gnd" value="'+(S.gd||'')+'"><button onclick="gYeniGece()">+ Yeni gece</button></div>';
 return h+ds.map(function(d){var it=g[d]||[];return '<div class="gnight"><div class="gnh"><span>'+(d?gTar(d):'Tarihsiz')+'</span>'+(d?'<span><button onclick="gEkle(\''+d+'\')">+ ekle</button> <button onclick="gNightSil(\''+d+'\')" style="color:#ff6b6b;border-color:#ff6b6b">Sil</button></span>':'')+'</div>'+(it.length?'<div class="gstrip">'+it.map(function(p){return gThumb(p[0],p[1])}).join('')+'</div>':'<div class="sub" style="margin:0 2px">Henüz yok</div>')+'</div>'}).join('')}
 function vGaleri(){var f=S.gf,a=S.gal[f];
-var h='<div class="gtabs"><button class="'+(f==='gece'?'on':'')+'" onclick="gSec(\'gece\')">Oyun Gecesi</button><button class="'+(f==='ani'?'on':'')+'" onclick="gSec(\'ani\')">Oyun İçi Anlar</button></div>'+
+var h='<div class="gtabs"><button class="'+(f==='ani'?'on':'')+'" onclick="gSec(\'ani\')">Oyun İçi Anlar</button><button class="'+(f==='gece'?'on':'')+'" onclick="gSec(\'gece\')">Oyun Gecesi</button></div>'+
 (f==='gece'?'':'<div class="gadd" onclick="gAniEkle()">+ Fotoğraf / video ekle</div>')+(S.gmsg?'<div class="sub" style="margin:0 2px 10px">'+esc(S.gmsg)+'</div>':'');
 if(!a)return h+'<div class="empty">Yükleniyor…</div>';
 if(f==='gece')return vGece(a,h);
