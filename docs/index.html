@@ -284,7 +284,7 @@ function gKucult(file){return new Promise(function(ok,no){var im=new Image(),u=U
 async function gYukle(inp){var fs=[].slice.call(inp.files);inp.value='';var f=S.gf,n=0;
 for(var i=0;i<fs.length;i++){var x=fs[i];S.gmsg='Yükleniyor '+(i+1)+'/'+fs.length+'…';if(S.tab==='galeri')render();
 try{var isv=x.type.indexOf('video')===0,data,mime=x.type,name=x.name;var ganv=S.gan;var gdd=S.gd;
-if(isv){if(x.size>20*1024*1024){S.gmsg=x.name+' çok büyük (en çok 20 MB video)';continue}data=await gB64(x)}
+if(isv){if(x.size>35*1024*1024){S.gmsg=x.name+' çok büyük (en çok 35 MB video)';continue}data=await gB64(x)}
 else{data=await gKucult(x);mime='image/jpeg';name=name.replace(/\.[^.]+$/,'')+'.jpg'}if(f==='ani'&&ganv){var ex=(name.match(/\.[^.]+$/)||[''])[0];name=ganv+(fs.length>1?' '+(i+1):'')+ex}
 var r=await fetch(GURL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:GKEY,f:f,name:(f==='gece'&&gdd?gdd+'__':'')+name,mime:mime,data:data})});var j=await r.json();if(j.id)n++;else S.gmsg='Hata: '+(j.err||'bilinmiyor')}catch(e){S.gmsg='Yükleme olmadı: '+e}}
 if(n)S.gmsg=n+' dosya eklendi';if(S.tab==='galeri')render();gYenile()}
