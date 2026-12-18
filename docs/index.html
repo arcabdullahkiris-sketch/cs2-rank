@@ -97,6 +97,7 @@ main.dengeleme,main.istatistik{max-width:900px}
 .gnight{margin-bottom:16px}.gnh{display:flex;align-items:center;justify-content:space-between;margin:0 2px 6px;font-weight:800}.gnh button{background:var(--card2);color:var(--or);border:1px dashed var(--or);border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px}.gstrip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.gstrip .gi{flex:0 0 108px;width:108px;aspect-ratio:1}.gnew{display:flex;gap:8px;margin-bottom:12px}.gnew input{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg,#fff);font-size:14px}.gnew button{padding:11px 14px;border-radius:12px;border:0;background:var(--or);color:#1a1000;font-weight:800}
 .ganame{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg,#fff);font-size:14px;margin-bottom:8px}.gcap{font-size:12px;margin:3px 2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gcell{min-width:0}
 #gv .gn{position:absolute;top:50%;z-index:2;background:#000a;color:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:22px;padding:0;margin-top:-22px}#gv .gp{left:8px;right:auto}#gv .gx{right:8px;top:50%}#gv .gc{position:absolute;left:12px;top:14px;color:#fff;font-weight:700;z-index:2;text-shadow:0 0 4px #000}#gv .gw{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;min-height:0;-webkit-overflow-scrolling:touch}#gv .gw img{max-width:100%;max-height:100%;object-fit:contain;flex:none}#gv .gw.z{display:block}#gv .gw.z img{max-width:none;max-height:none;width:250%;height:auto}#gv video{flex:1;width:100%;min-height:0;background:#000}
+#gdl{position:fixed;inset:0;z-index:100;background:#000c;display:none;align-items:center;justify-content:center}#gdl.on{display:flex}#gdl form{background:var(--card,#1c1c1e);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(86vw,320px);display:flex;flex-direction:column;gap:10px;color:#fff}#gdl input{padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card2,#000);color:#fff;font-size:15px}#gdl .b{display:flex;gap:8px}#gdl .b button{flex:1;padding:12px;border-radius:10px;border:0;font-weight:800}#gdl .er{color:#ff6b6b;font-size:13px;min-height:16px}#gv .gd{right:auto;left:auto;top:10px;right:92px;background:#a00a}
 </style>
 </head>
 <body>
@@ -106,6 +107,7 @@ main.dengeleme,main.istatistik{max-width:900px}
   <nav id="nav"></nav>
 </div>
 <input type="file" id="gfile" accept="image/*,video/*" multiple style="display:none" onchange="gYukle(this)">
+<div id="gdl"><form onsubmit="return gSilOk()"><b>Silmek için giriş yapın</b><input type="text" id="gdu" placeholder="Kullanıcı adı" autocapitalize="none" autocomplete="username"><input type="password" id="gdp" placeholder="Şifre" autocomplete="current-password"><div class="er" id="gde"></div><div class="b"><button type="button" onclick="gSilIptal()" style="background:#333;color:#fff">Vazgeç</button><button type="submit" style="background:#d33;color:#fff">Sil</button></div></form></div>
 <div id="gv"><button onclick="gKapat()">Kapat</button></div>
 <div id="lg"><form onsubmit="return girisYap()"><h2>CS2 <span>RANK</span></h2><p>Devam etmek için giriş yapın</p><input type="text" id="lu" placeholder="Kullanıcı adı" autocomplete="username" autocapitalize="none"><input type="password" id="lp" placeholder="Şifre" autocomplete="current-password"><label><input type="checkbox" id="lr" checked> Beni hatırla</label><div class="er" id="le"></div><button type="submit">Giriş</button></form></div>
 <script>
@@ -225,7 +227,7 @@ window.onInstallState=function(s){
   if(s==='izin'||s==='hata')S.tried=0;
   $('sync').textContent=m;
 };
-window.onBack=function(){if(S.gview){gKapat();return true}if(S.open!==null){S.open=null;render();return true}if(S.tab!=='oyuncular'){go('oyuncular');return true}return false};
+window.onBack=function(){if(document.getElementById('gdl').className==='on'){gSilIptal();return true}if(S.gview){gKapat();return true}if(S.open!==null){S.open=null;render();return true}if(S.tab!=='oyuncular'){go('oyuncular');return true}return false};
 
 
 var GURL='https://script.google.com/macros/s/AKfycbxu6bg-z3gCIFnK31LUhuEo7t2-t-le7tqz3GJCLnY1mO8sFfDPK4S_-_nK3wP-WUJqbw/exec',GKEY='gal-Xp7mQ2vK9r';
@@ -254,8 +256,18 @@ function gAc(i){var a=S.gal[S.gf],x=a[i],d=/^(\d{4}-\d{2}-\d{2})__/.exec(x.n||''
 function gShow(){var a=S.gal[S.gf],x=a[S.gseq[S.gpos]],v=document.getElementById('gv'),n=S.gseq.length,el;
 if(x.m.indexOf('video')===0)el='<video controls autoplay playsinline src="https://drive.usercontent.google.com/download?id='+x.id+'&export=download" onerror="gVidHata(this,\''+x.id+'\')"></video>';
 else el='<div class="gw" onclick="this.classList.toggle(\'z\')"><img src="https://drive.google.com/thumbnail?id='+x.id+'&sz=w2400"></div>';
-v.innerHTML='<button onclick="gKapat()">Kapat</button><div class="gc">'+(S.gpos+1)+' / '+n+'</div>'+el+(n>1?'<button class="gn gp" onclick="gGit(-1)">‹</button><button class="gn gx" onclick="gGit(1)">›</button>':'')}
+v.innerHTML='<button onclick="gKapat()">Kapat</button><button class="gd" onclick="gSilSor()">Sil</button><div class="gc">'+(S.gpos+1)+' / '+n+'</div>'+el+(n>1?'<button class="gn gp" onclick="gGit(-1)">‹</button><button class="gn gx" onclick="gGit(1)">›</button>':'')}
 function gVidHata(e,id){e.outerHTML='<iframe src="https://drive.google.com/file/d/'+id+'/preview" allow="autoplay;fullscreen" allowfullscreen></iframe>'}
+
+function gSilSor(){S.gdel=S.gseq[S.gpos];document.getElementById('gdu').value='';document.getElementById('gdp').value='';document.getElementById('gde').textContent='';document.getElementById('gdl').className='on';setTimeout(function(){document.getElementById('gdu').focus()},50)}
+function gSilIptal(){document.getElementById('gdl').className=''}
+function gSilOk(){var u=document.getElementById('gdu').value.trim().toLowerCase(),p=document.getElementById('gdp').value,er=document.getElementById('gde');
+if(u!=='oyungecesi'||!p){er.textContent='Kullanıcı adı veya şifre yanlış';return false}
+var a=S.gal[S.gf],x=a[S.gdel];er.textContent='Siliniyor…';
+fetch(GURL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:GKEY,del:1,id:x.id,pw:p})}).then(function(r){return r.json()}).then(function(j){
+if(j.ok){gSilIptal();a.splice(S.gdel,1);S.gseq=S.gseq.filter(function(k){return k!==S.gdel}).map(function(k){return k>S.gdel?k-1:k});
+if(!S.gseq.length){gKapat()}else{if(S.gpos>=S.gseq.length)S.gpos=0;gShow()}render();S.gmsg='Silindi';gYenile()}
+else er.textContent=j.err==='pw'?'Kullanıcı adı veya şifre yanlış':'Hata: '+(j.err||'bilinmiyor')}).catch(function(){er.textContent='Bağlantı yok'});return false}
 function gGit(k){var n=S.gseq.length;S.gpos=(S.gpos+k+n)%n;gShow()}
 (function(){var sx=null;var v=document.getElementById('gv');v.addEventListener('touchstart',function(e){sx=e.touches.length===1?e.touches[0].clientX:null},{passive:true});v.addEventListener('touchend',function(e){if(sx===null||!S.gseq||S.gseq.length<2)return;var w=v.querySelector('.gw');if(w&&w.classList.contains('z')){sx=null;return}var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60)gGit(dx<0?1:-1)},{passive:true})})();
 function gKapat(){var v=document.getElementById('gv');v.className='';v.innerHTML='<button onclick="gKapat()">Kapat</button>';S.gview=0}
