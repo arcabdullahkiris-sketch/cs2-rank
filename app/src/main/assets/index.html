@@ -248,8 +248,11 @@ var h='<div class="gtabs"><button class="'+(f==='gece'?'on':'')+'" onclick="gSec
 if(!a)return h+'<div class="empty">Yükleniyor…</div>';
 if(f==='gece')return vGece(a,h);
 if(!a.length)return h+'<div class="empty">Henüz bir şey yok</div>';
-return h+'<div class="ggrid">'+a.map(function(x,i){return '<div class="gcell">'+gThumb(x,i)+'<div class="gcap">'+esc(gTagP(x.n).t)+'</div><div class="gtl">'+esc(gTagP(x.n).p.join(', '))+'</div></div>'}).join('')+'</div>'}
+var fl=S.gfil||'';h+='<div class="gtg"><button class="'+(fl?'':'on')+'" onclick="gFil(-1)">Hepsi</button>'+S.players.map(function(p,i){return '<button class="'+(fl===p.name?'on':'')+'" onclick="gFil('+i+')">'+esc(p.name)+'</button>'}).join('')+'</div>';
+var vis=a.filter(function(x){return gMed(x)&&(!fl||gTagP(x.n).p.indexOf(fl)>=0)});if(!vis.length)return h+'<div class="empty">'+(fl?'Bu oyuncuyla an yok':'Henüz bir şey yok')+'</div>';
+return h+'<div class="ggrid">'+a.map(function(x,i){if(!gMed(x)||(fl&&gTagP(x.n).p.indexOf(fl)<0))return '';return '<div class="gcell">'+gThumb(x,i)+'<div class="gcap">'+esc(gTagP(x.n).t)+'</div><div class="gtl">'+esc(gTagP(x.n).p.join(', '))+'</div></div>'}).join('')+'</div>'}
 function gTagP(n){var m=/^(.*?)__@(.+?)(\.[^.]+)?$/.exec(n||'');return m?{t:m[1],p:m[2].split('~')}:{t:(n||'').replace(/\.[^.]+$/,''),p:[]}}
+function gFil(i){S.gfil=i<0||S.gfil===S.players[i].name?'':S.players[i].name;render()}
 function gTagT(i){S.gtag=S.gtag||[];var k=S.gtag.indexOf(i);if(k<0)S.gtag.push(i);else S.gtag.splice(k,1);var v=document.getElementById('gan');S.gwer='';gWz()}
 function gWz(){var el=document.getElementById('gwb'),h;
 if(S.gwst===1)h='<b>Anın ismi</b><input type="text" id="gwn" maxlength="60" placeholder="Örn: Mina tarama show" value="'+esc(S.gan||'')+'"><div class="er">'+esc(S.gwer||'')+'</div><div class="b"><button style="background:#333;color:#fff" onclick="gWzKapat()">Vazgeç</button><button style="background:var(--or);color:#1a1000" onclick="gWzDevam()">Devam</button></div>';
@@ -259,7 +262,7 @@ function gWzKapat(){document.getElementById('gwz').className=''}
 function gWzDevam(){var v=(document.getElementById('gwn').value||'').trim();if(!v){S.gwer='Önce anın ismini yazın';gWz();return}S.gan=v;S.gwst=2;S.gwer='';gWz()}
 function gWzYukle(){if(!(S.gtag||[]).length){S.gwer='En az bir oyuncu seçin';gWz();return}gWzKapat();document.getElementById('gfile').click()}
 function gAniEkle(){S.gwst=1;S.gwer='';S.gtag=S.gtag||[];gWz()}
-function gAc(i){var a=S.gal[S.gf],x=a[i],d=/^(\d{4}-\d{2}-\d{2})__/.exec(x.n||'');d=d?d[1]:null;S.gseq=[];a.forEach(function(y,j){var e=/^(\d{4}-\d{2}-\d{2})__/.exec(y.n||'');e=e?e[1]:null;if(gMed(y)&&(S.gf!=='gece'||e===d))S.gseq.push(j)});S.gpos=S.gseq.indexOf(i);gShow();document.getElementById('gv').className='on';S.gview=1}
+function gAc(i){var a=S.gal[S.gf],x=a[i],d=/^(\d{4}-\d{2}-\d{2})__/.exec(x.n||'');d=d?d[1]:null;S.gseq=[];a.forEach(function(y,j){var e=/^(\d{4}-\d{2}-\d{2})__/.exec(y.n||'');e=e?e[1]:null;if(gMed(y)&&(S.gf==='gece'?e===d:(!S.gfil||gTagP(y.n).p.indexOf(S.gfil)>=0)))S.gseq.push(j)});S.gpos=S.gseq.indexOf(i);gShow();document.getElementById('gv').className='on';S.gview=1}
 function gShow(){var a=S.gal[S.gf],x=a[S.gseq[S.gpos]],v=document.getElementById('gv'),n=S.gseq.length,el;
 if(x.m.indexOf('video')===0)el='<video controls autoplay playsinline src="https://drive.usercontent.google.com/download?id='+x.id+'&export=download" onerror="gVidHata(this,\''+x.id+'\')"></video>';
 else el='<div class="gw" onclick="this.classList.toggle(\'z\')"><img src="https://drive.google.com/thumbnail?id='+x.id+'&sz=w2400"></div>';
