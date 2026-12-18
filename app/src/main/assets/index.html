@@ -71,6 +71,20 @@ th:first-child,td:first-child{text-align:left}
 #lg label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin:4px 0 14px}
 #lg button{width:100%;padding:13px;border:0;border-radius:12px;background:var(--or);color:#1a1000;font-weight:800;font-size:16px}
 #lg .er{color:#ff6b6b;font-size:13px;min-height:18px;margin-bottom:8px}
+
+.gtabs{display:flex;gap:8px;margin-bottom:12px}
+.gtabs button{flex:1;padding:11px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-weight:700;font-size:14px}
+.gtabs button.on{background:var(--or);color:#1a1000;border-color:var(--or)}
+.gadd{display:block;text-align:center;background:var(--card2);color:var(--or);border:1px dashed var(--or);border-radius:14px;padding:13px;font-weight:800;margin-bottom:12px}
+.ggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gi{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--card2)}
+.gi img{width:100%;height:100%;object-fit:cover;display:block}
+.gi i{position:absolute;right:6px;bottom:6px;background:#000a;color:#fff;border-radius:8px;padding:2px 6px;font-size:11px;font-style:normal}
+#gv{position:fixed;inset:0;z-index:90;background:#000;display:none;flex-direction:column}
+#gv.on{display:flex}
+#gv button{position:absolute;top:10px;right:10px;z-index:2;background:#000a;color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:700}
+#gv img,#gv iframe{flex:1;width:100%;border:0;object-fit:contain;min-height:0}
+@media(min-width:900px){.ggrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
 </style>
 </head>
 <body>
@@ -79,6 +93,8 @@ th:first-child,td:first-child{text-align:left}
   <main id="main"></main>
   <nav id="nav"></nav>
 </div>
+<input type="file" id="gfile" accept="image/*,video/*" multiple style="display:none" onchange="gYukle(this)">
+<div id="gv"><button onclick="gKapat()">Kapat</button></div>
 <div id="lg"><form onsubmit="return girisYap()"><h2>CS2 <span>RANK</span></h2><p>Devam etmek için giriş yapın</p><input type="text" id="lu" placeholder="Kullanıcı adı" autocomplete="username" autocapitalize="none"><input type="password" id="lp" placeholder="Şifre" autocomplete="current-password"><label><input type="checkbox" id="lr" checked> Beni hatırla</label><div class="er" id="le"></div><button type="submit">Giriş</button></form></div>
 <script>
 var AUTH='130cb9b12651b6007c05d742225edd247556803bab8806bee321e8b6b7b73dca';
@@ -98,7 +114,8 @@ var TABS=[
  ['oyuncular','Oyuncular','<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.6.3 4.5 2.5 4.5 5.3"/></svg>'],
  ['oyunlar','Oyunlar','<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8 10v4M6 12h4M16 11h.01M18 13h.01"/></svg>'],
  ['dengeleme','Dengeleme','<svg viewBox="0 0 24 24"><path d="M12 4v16M5 20h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0zM5 8h14"/></svg>'],
- ['istatistik','İstatistik','<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>']
+ ['istatistik','İstatistik','<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'],
+ ['galeri','Galeri','<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>']
 ];
 var S={tab:'oyuncular',data:null,players:[],matches:[],open:null,sel:{},teams:null,upd:null,msg:'',mode:'oto',man:{},pairs:[],pk:null,tried:0};
 try{S.pairs=JSON.parse(localStorage.getItem('pairs')||'[]')}catch(e){}
@@ -196,9 +213,34 @@ window.onInstallState=function(s){
   if(s==='izin'||s==='hata')S.tried=0;
   $('sync').textContent=m;
 };
-window.onBack=function(){if(S.open!==null){S.open=null;render();return true}if(S.tab!=='oyuncular'){go('oyuncular');return true}return false};
+window.onBack=function(){if(S.gview){gKapat();return true}if(S.open!==null){S.open=null;render();return true}if(S.tab!=='oyuncular'){go('oyuncular');return true}return false};
 
-function go(t){S.tab=t;S.open=null;render();$('main').scrollTop=0}
+
+var GURL='https://script.google.com/macros/s/AKfycbxu6bg-z3gCIFnK31LUhuEo7t2-t-le7tqz3GJCLnY1mO8sFfDPK4S_-_nK3wP-WUJqbw/exec',GKEY='gal-Xp7mQ2vK9r';
+S.gf='gece';S.gal={};S.gmsg='';
+function gYenile(){var f=S.gf;fetch(GURL+'?k='+GKEY+'&f='+f).then(function(r){return r.json()}).then(function(a){S.gal[f]=Array.isArray(a)?a:[];if(S.tab==='galeri')render()}).catch(function(){S.gmsg='Bağlantı yok';if(S.tab==='galeri')render()})}
+function gSec(f){S.gf=f;S.gmsg='';render();gYenile()}
+function vGaleri(){var f=S.gf,a=S.gal[f];
+var h='<div class="gtabs"><button class="'+(f==='gece'?'on':'')+'" onclick="gSec(\'gece\')">Oyun Gecesi</button><button class="'+(f==='ani'?'on':'')+'" onclick="gSec(\'ani\')">Oyun İçi Anlar</button></div>'+
+'<label class="gadd" for="gfile">+ Fotoğraf / video ekle</label>'+(S.gmsg?'<div class="sub" style="margin:0 2px 10px">'+esc(S.gmsg)+'</div>':'');
+if(!a)return h+'<div class="empty">Yükleniyor…</div>';
+if(!a.length)return h+'<div class="empty">Henüz bir şey yok</div>';
+return h+'<div class="ggrid">'+a.map(function(x,i){return '<div class="gi" onclick="gAc('+i+')"><img loading="lazy" src="https://drive.google.com/thumbnail?id='+x.id+'&sz=w400">'+(x.m.indexOf('video')===0?'<i>▶ video</i>':'')+'</div>'}).join('')+'</div>'}
+function gAc(i){var x=S.gal[S.gf][i],v=document.getElementById('gv');
+var el=x.m.indexOf('video')===0?'<iframe src="https://drive.google.com/file/d/'+x.id+'/preview" allow="autoplay;fullscreen" allowfullscreen></iframe>':'<img src="https://drive.google.com/thumbnail?id='+x.id+'&sz=w1600">';
+v.innerHTML='<button onclick="gKapat()">Kapat</button>'+el;v.className='on';S.gview=1}
+function gKapat(){var v=document.getElementById('gv');v.className='';v.innerHTML='<button onclick="gKapat()">Kapat</button>';S.gview=0}
+function gB64(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result).split(',')[1])};r.onerror=no;r.readAsDataURL(b)})}
+function gKucult(file){return new Promise(function(ok,no){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){var m=1600,w=im.width,h=im.height,s=Math.min(1,m/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82).split(',')[1])};im.onerror=no;im.src=u})}
+async function gYukle(inp){var fs=[].slice.call(inp.files);inp.value='';var f=S.gf,n=0;
+for(var i=0;i<fs.length;i++){var x=fs[i];S.gmsg='Yükleniyor '+(i+1)+'/'+fs.length+'…';if(S.tab==='galeri')render();
+try{var isv=x.type.indexOf('video')===0,data,mime=x.type,name=x.name;
+if(isv){if(x.size>20*1024*1024){S.gmsg=x.name+' çok büyük (en çok 20 MB video)';continue}data=await gB64(x)}
+else{data=await gKucult(x);mime='image/jpeg';name=name.replace(/\.[^.]+$/,'')+'.jpg'}
+var r=await fetch(GURL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:GKEY,f:f,name:name,mime:mime,data:data})});var j=await r.json();if(j.id)n++;else S.gmsg='Hata: '+(j.err||'bilinmiyor')}catch(e){S.gmsg='Yükleme olmadı: '+e}}
+if(n)S.gmsg=n+' dosya eklendi';if(S.tab==='galeri')render();gYenile()}
+
+function go(t){S.tab=t;S.open=null;render();$('main').scrollTop=0;if(t==='galeri'&&!S.gal[S.gf])gYenile()}
 
 function vOyuncular(){
   if(!S.players.length)return '<div class="empty">Veri yok</div>';
@@ -368,7 +410,7 @@ function yenile(){$('sync').textContent='yenileniyor…';if(window.Android)Andro
 
 function render(){
   $('nav').innerHTML=TABS.map(function(t){return '<button class="'+(S.tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[2]+'<span>'+t[1]+'</span></button>'}).join('');
-  var f={oyuncular:vOyuncular,oyunlar:vOyunlar,dengeleme:vDengeleme,istatistik:vIstatistik}[S.tab];
+  var f={oyuncular:vOyuncular,oyunlar:vOyunlar,dengeleme:vDengeleme,istatistik:vIstatistik,galeri:vGaleri}[S.tab];
   var m=$('main'),y=m.scrollTop;
   m.innerHTML=f();m.scrollTop=y;
 }
