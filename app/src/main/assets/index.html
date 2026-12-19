@@ -331,7 +331,7 @@ function vAna(){
     var up=rows.filter(function(r){return r.d>0.005}).slice(0,3),dn=rows.filter(function(r){return r.d<-0.005}).slice(-3).reverse();
     var row=function(r){return '<div class="rec"><span><b style="color:#fff">'+esc(r.n)+'</b></span><span><b class="'+(r.d>=0?'g':'r')+'">'+(r.d>=0?'▲ +':'▼ −')+Math.abs(r.d).toFixed(2)+'</b> · '+f1(r.a)+' → '+f1(r.b)+'</span></div>'};
     h+='<h2>SON 7 GÜN</h2><div class="card"><div class="rec"><span class="g" style="font-weight:800">▲ En çok yükselen</span><span></span></div>'+(up.length?up.map(row).join(''):'<div class="sub">Yükselen yok</div>')+'<div class="rec"><span class="r" style="font-weight:800">▼ En çok düşen</span><span></span></div>'+(dn.length?dn.map(row).join(''):'<div class="sub">Düşen yok</div>')+'</div>'}
-  var lm=S.matches.slice(0,3);
+  var lm=S.matches.slice(0,5);
   if(lm.length)h+='<h2>SON MAÇLAR</h2>'+lm.map(function(last){var tk=Object.keys(last.teams),r0=(last.teams[tk[0]]||[])[0],sk=r0&&r0.sk?r0.sk[0]+' – '+(r0.sk[1]!==undefined?r0.sk[1]:''):'';
     return '<div class="card" onclick="go(\'oyunlar\')" style="cursor:pointer"><div class="row"><div style="flex:1"><div style="font-size:20px;font-weight:800;color:#fff">'+(last.map?esc(last.map.toUpperCase())+'  ':'')+esc(sk)+'</div><div class="sub">'+(last.dt?esc(last.dt)+' · ':'')+'Maç '+last.id+'</div></div>'+(last.valid?'<span class="ok">GEÇERLİ</span>':'<span class="no">GEÇERSİZ</span>')+'</div></div>'}).join('');
 
