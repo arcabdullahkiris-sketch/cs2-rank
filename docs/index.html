@@ -533,8 +533,11 @@ function spark(v){
 function pDetay(p){var ps=S.players,fm=p.form||[],tr='';function adr(p){return p.R?p.dmg/p.R:0}var win=p.n?Math.round(100*p.w/p.n):0;
 if(fm.length>=6){var a=fm.slice(-5),b=fm.slice(0,-5),av=function(x){return x.reduce(function(s,y){return s+y},0)/x.length},d=av(a)-av(b);tr='<span class="'+(d>=0?'g':'r')+'" style="font-size:12px;margin-left:6px">'+(d>=0?'▲ +':'▼ ')+f1(d)+'</span>'}
 var mv=p.mvn?f2(p.mv/p.mvn):'–';
+var hm={};S.matches.forEach(function(m){if(!m.valid||!m.map||!m.win)return;m.rows.forEach(function(r){if(r.name!==p.name)return;var o=hm[m.map]||(hm[m.map]={n:0,w:0});o.n++;if(r.won)o.w++})});
+var bh=Object.keys(hm).filter(function(k){return hm[k].n>=3}).sort(function(x,y){var a=hm[x],b=hm[y];return (b.w/b.n-a.w/a.n)||(b.n-a.n)})[0];
+var bhs=bh?'<b style="font-size:15px">'+esc(bh.toUpperCase())+'</b><i>EN İYİ HARİTA · %'+Math.round(100*hm[bh].w/hm[bh].n)+' ('+hm[bh].w+'/'+hm[bh].n+')</i>':'<b>–</b><i>EN İYİ HARİTA (en az 3 maç)</i>';
 return '<div class="stats"><div class="stat"><b>'+(p.R?Math.round(adr(p)):'–')+'</b><i>ADR (HASAR/ROUND)</i></div><div class="stat"><b>'+f2((p.k+p.a)/Math.max(p.d,1))+'</b><i>KDA</i></div><div class="stat"><b>%'+win+'</b><i>WİN</i></div><div class="stat"><b>'+(p.n?f1(p.k/p.n):'0')+'</b><i>ORT. KILL</i></div></div>'+
-    '<div class="stats"><div class="stat"><b>'+(p.n&&p.R?f2(p.en/p.n):'–')+'</b><i>ENTRY/MAÇ</i></div><div class="stat"><b>'+(p.n&&p.R?f2(p.cl/p.n):'–')+'</b><i>CLUTCH/MAÇ</i></div><div class="stat"><b>'+mv+'</b><i>MVP/MAÇ</i></div></div>'+
+    '<div class="stats"><div class="stat"><b>'+(p.n&&p.R?f2(p.en/p.n):'–')+'</b><i>ENTRY/MAÇ</i></div><div class="stat"><b>'+(p.n&&p.R?f2(p.cl/p.n):'–')+'</b><i>CLUTCH/MAÇ</i></div><div class="stat"><b>'+mv+'</b><i>MVP/MAÇ</i></div></div>'+'<div class="stats"><div class="stat">'+bhs+'</div></div>'+
     (fm.length>1?'<div onclick="event.stopPropagation();pForm('+ps.indexOf(p)+')" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span class="sub">SON '+fm.length+' MAÇ FORMU · detay ›</span><span style="display:flex;align-items:center">'+spark(fm)+tr+'</span></div>':'');}
 function vIstatistik(){
   if(!S.players.length)return '<div class="empty">Veri yok</div>';
