@@ -437,7 +437,7 @@ function vDengeleme(){
     S.players.map(function(p,i){return '<div class="chip '+(S.apk===i?'on':'')+'" onclick="pickApair('+i+')">'+esc(p.name)+'</div>'}).join('')+'</div>';
     if(S.apairs.length){h+='<div class="chips">'+S.apairs.map(function(q,k){return '<div class="chip" onclick="delApair('+k+')">'+esc(q[0])+' ⚔ '+esc(q[1])+' ✕</div>'}).join('')+'</div>'}
     h+='<button class="btn" '+(n<2?'disabled':'')+' onclick="dengele()">Dengele ('+n+' oyuncu)</button>';
-    if(S.teams){var T=S.teams;h+='<h2>SONUÇ</h2><div class="teams">'+teamBox(T[0],1)+teamBox(T[1],2)+'</div><div class="sub" style="text-align:center">Fark: '+f2(Math.abs(sum(T[0])-sum(T[1])))+'</div><button class="btn" style="margin-top:10px" onclick="shareAuto()">Paylaş (WhatsApp)</button>'}
+    if(S.teams){var T=S.teams;h+='<h2>SONUÇ</h2><div class="teams">'+teamBox(T[0],1)+teamBox(T[1],2)+'</div><div class="sub" style="text-align:center">Fark: '+f2(Math.abs(sum(T[0])-sum(T[1])))+'</div>'+(S.dnote?'<div class="sub" style="text-align:center;color:#ff6b6b">'+esc(S.dnote)+'</div>':'')+'<button class="btn" style="margin-top:10px" onclick="shareAuto()">Paylaş (WhatsApp)</button>'}
   }else{
     var A=[],B=[];
     h+='<h2>TAKIMLARI SEN KUR</h2>';
@@ -464,14 +464,15 @@ function dengele(){
       var c=0,s=0;for(var i=0;i<n;i++){if(m&(1<<i)){c++;s+=es(L[i])}}
       if(c!==h1&&c!==n-h1)continue;
       if(!(m&1))continue;
-      if(usePairs){var ok=true;for(var k=0;k<pr.length;k++){if(((m>>pr[k][0])&1)!==((m>>pr[k][1])&1)){ok=false;break}}for(var k2=0;ok&&k2<ap.length;k2++){if(((m>>ap[k2][0])&1)===((m>>ap[k2][1])&1))ok=false}if(!ok)continue}
+      if(usePairs){var ok=true;for(var k=0;k<pr.length;k++){if(((m>>pr[k][0])&1)!==((m>>pr[k][1])&1)){ok=false;break}}for(var k2=0;ok&&usePairs>1&&k2<ap.length;k2++){if(((m>>ap[k2][0])&1)===((m>>ap[k2][1])&1))ok=false}if(!ok)continue}
       var d=Math.abs(tot-2*s);
       if(d<bd-1e-9||(d<bd+1e-9&&Math.random()<.3)){bd=d;best=m}
     }
     return best;
   }
-  var best=run(true);
-  if(best===null)best=run(false);
+  S.dnote='';var best=run(2);
+  if(best===null){best=run(1);if(best!==null&&ap.length)S.dnote='Karşı takım seçimleri yan yana oturanlarla birlikte sağlanamadı; yan yana oturanlar korundu.'}
+  if(best===null){best=run(0);S.dnote='Yan yana oturanlar bu oyuncu sayısıyla sağlanamadı; eşleşmeler yok sayıldı.'}
   var A=[],B=[];for(var j=0;j<n;j++){((best&(1<<j))?A:B).push(L[j])}
   S.teams=[A,B];render();
 }
