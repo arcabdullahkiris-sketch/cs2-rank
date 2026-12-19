@@ -394,7 +394,9 @@ function vOyunlar(){
 }
 
 function selList(){return S.players.filter(function(p){return S.sel[p.name]})}
-function sum(t){return t.reduce(function(s,p){return s+p.score},0)}
+function es(p){return p.score+(S.wadjOn&&p.wadj?p.wadj:0)}
+function sum(t){return t.reduce(function(s,p){return s+es(p)},0)}
+function togWadj(){S.wadjOn=!S.wadjOn;S.teams=null;try{localStorage.setItem('wadjOn',S.wadjOn?'1':'0')}catch(e){}render()}
 function pidx(i){return S.players[i].name}
 function togSel(i){var n=pidx(i);S.sel[n]=!S.sel[n];S.teams=null;S.man[n]=0;render()}
 function setMode(m){S.mode=m;S.teams=null;render()}
@@ -411,7 +413,7 @@ function pickPair(i){
 }
 function delPair(k){S.pairs.splice(k,1);savePairs();S.teams=null;render()}
 function setMan(i,t){var n=pidx(i);S.man[n]=(S.man[n]===t?0:t);render()}
-function teamBox(t,i){return '<div class="card team"><h3>Takım '+i+' ('+t.length+')</h3>'+t.map(function(p){return '<div class="p"><span>'+esc(p.name)+'</span><span class="'+col(p.score)+'">'+f1(p.score)+'</span></div>'}).join('')+'<div class="tot o">Toplam '+f1(sum(t))+'</div></div>'}
+function teamBox(t,i){return '<div class="card team"><h3>Takım '+i+' ('+t.length+')</h3>'+t.map(function(p){return '<div class="p"><span>'+esc(p.name)+'</span><span class="'+col(p.score)+'">'+f1(es(p))+'</span></div>'}).join('')+'<div class="tot o">Toplam '+f1(sum(t))+'</div></div>'}
 function shareTxt(A,B){
   var f=function(t,i){return '*Takım '+i+'*\n'+t.map(function(p){return '• '+p.name+' ('+f1(p.score)+')'}).join('\n')+'\nToplam: '+f1(sum(t))};
   var tx='🎮 CS2 Oyun Gecesi\n\n'+f(A,1)+'\n\n'+f(B,2)+'\n\nFark: '+f2(Math.abs(sum(A)-sum(B)));
@@ -421,6 +423,8 @@ function shareAuto(){if(S.teams)shareTxt(S.teams[0],S.teams[1])}
 function shareMan(){var A=[],B=[];selList().forEach(function(p){var t=S.man[p.name]||0;if(t===1)A.push(p);if(t===2)B.push(p)});shareTxt(A,B)}
 function vDengeleme(){
   var h='<div class="chips" style="margin-top:6px"><div class="chip '+(S.mode==='oto'?'on':'')+'" onclick="setMode(\'oto\')">Otomatik</div><div class="chip '+(S.mode==='man'?'on':'')+'" onclick="setMode(\'man\')">Manuel</div></div>';
+  if(S.wadjOn===undefined){try{S.wadjOn=localStorage.getItem('wadjOn')==='1'}catch(e){S.wadjOn=false}}
+  h+='<div class="chips"><div class="chip '+(S.wadjOn?'on':'')+'" onclick="togWadj()">Galibiyet düzeltmesi: '+(S.wadjOn?'AÇIK':'KAPALI')+'</div></div><div class="sub" style="margin:0 2px 8px">Açıkken son 15 maçta çok kazanan güçlü, çok kaybeden zayıf sayılır (en fazla ±1)</div>';
   h+='<div class="sub" style="margin:4px 2px 8px">Bu akşam oynayacakları seç</div><div class="chips">'+
   S.players.map(function(p,i){return '<div class="chip '+(S.sel[p.name]?'on':'')+'" onclick="togSel('+i+')">'+esc(p.name)+' · '+f1(p.score)+'</div>'}).join('')+'</div>';
   var L=selList(),n=L.length;
@@ -452,7 +456,7 @@ function dengele(){
   function run(usePairs){
     var best=null,bd=1e9;
     for(var m=0;m<(1<<n);m++){
-      var c=0,s=0;for(var i=0;i<n;i++){if(m&(1<<i)){c++;s+=L[i].score}}
+      var c=0,s=0;for(var i=0;i<n;i++){if(m&(1<<i)){c++;s+=es(L[i])}}
       if(c!==h1&&c!==n-h1)continue;
       if(!(m&1))continue;
       if(usePairs){var ok=true;for(var k=0;k<pr.length;k++){if(((m>>pr[k][0])&1)!==((m>>pr[k][1])&1)){ok=false;break}}if(!ok)continue}
