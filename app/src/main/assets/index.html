@@ -255,7 +255,15 @@ function vGece(a,h){var g={},ds=NIGHTS.slice();a.forEach(function(x,i){var m=/^(
 ds.sort().reverse();if(g['']&&ds.indexOf('')<0)ds.push('');
 h+='<div class="gnew"><input type="date" id="gnd" value="'+(S.gd||'')+'"><button onclick="gYeniGece()">+ Yeni gece</button></div>';
 return h+ds.map(function(d){var it=g[d]||[];return '<div class="gnight"><div class="gnh"><span>'+(d?gTar(d):'Tarihsiz')+'</span>'+(d?'<span><button onclick="gEkle(\''+d+'\')">+ ekle</button> <button onclick="gNightSil(\''+d+'\')" style="color:#ff6b6b;border-color:#ff6b6b">Sil</button></span>':'')+'</div>'+(it.length?'<div class="gstrip">'+it.map(function(p){return gThumb(p[0],p[1])}).join('')+'</div>':'<div class="sub" style="margin:0 2px">Henüz yok</div>')+'</div>'}).join('')}
-function vGaleri(){var f=S.gf,a=S.gal[f];
+function gOkMi(){if(S.gOk)return true;try{if(localStorage.getItem('gOk')==='1'){S.gOk=1;return true}}catch(e){}return false}
+function vGiris(){return '<div class="card" style="max-width:340px;margin:30px auto;display:flex;flex-direction:column;gap:10px"><b style="font-size:17px">Galeri girişi</b><input id="glu" type="text" placeholder="Kullanıcı adı" autocapitalize="none" autocomplete="username" style="padding:12px;border-radius:10px;border:1px solid var(--line);background:#000;color:#fff;font-size:15px"><input id="glp" type="password" placeholder="Şifre" autocomplete="current-password" style="padding:12px;border-radius:10px;border:1px solid var(--line);background:#000;color:#fff;font-size:15px" onkeydown="if(event.key===\'Enter\')gGiris()"><div id="gle" style="color:#ff6b6b;font-size:13px;min-height:16px"></div><button onclick="gGiris()" style="padding:12px;border-radius:10px;border:0;font-weight:800;background:var(--or);color:#000">Giriş</button></div>'}
+function gGiris(){var u=document.getElementById('glu').value.trim().toLowerCase(),p=document.getElementById('glp').value,er=document.getElementById('gle');
+if(u!=='oyungecesi'||!p){er.textContent='Kullanıcı adı veya şifre yanlış';return}
+er.style.color='var(--mut)';er.textContent='Kontrol ediliyor…';
+(async function(){var ok=false;try{var r=await fetch(GURL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:GKEY,del:1,id:'giris-kontrol',pw:p})});var t=await r.text();var j=null;try{j=JSON.parse(t)}catch(e){}ok=!(j&&j.err==='pw')}catch(e){er.style.color='#ff6b6b';er.textContent='Bağlantı hatası, tekrar deneyin';return}
+if(!ok){er.style.color='#ff6b6b';er.textContent='Kullanıcı adı veya şifre yanlış';return}
+S.gOk=1;try{localStorage.setItem('gOk','1')}catch(e){}render()})()}
+function vGaleri(){if(!gOkMi())return vGiris();var f=S.gf,a=S.gal[f];
 var h='<div class="gtabs"><button class="'+(f==='ani'?'on':'')+'" onclick="gSec(\'ani\')">Oyun İçi Anlar</button><button class="'+(f==='gece'?'on':'')+'" onclick="gSec(\'gece\')">Oyun Gecesi</button></div>'+
 (f==='gece'?'':'<div class="gadd" onclick="gAniEkle()">+ Fotoğraf / video ekle</div>')+(S.gmsg?'<div class="sub" style="margin:0 2px 10px">'+esc(S.gmsg)+'</div>':'');
 if(!a)return h+'<div class="empty">Yükleniyor…</div>';
@@ -336,9 +344,9 @@ function vAna(){
 
   if(!S.gal.ani&&!S.gfetch){S.gfetch=1;fetch(GURL+'?k='+GKEY+'&f=ani').then(function(r){return r.json()}).then(function(a){S.gal.ani=Array.isArray(a)?a:[];S.gfetch=0;if(S.tab==='ana')render()}).catch(function(){S.gfetch=0})}
   var ga=(S.gal.ani||[]),gm=[];ga.forEach(function(x,i){if(gMed(x)&&gm.length<3)gm.push(i)});
-  if(gm.length)h+='<h2>SON ANLAR</h2><div class="ggrid">'+gm.map(function(i){var x=ga[i];return '<div class="gcell"><div class="gi" onclick="gAnaAc('+i+')"><img loading="lazy" src="https://drive.google.com/thumbnail?id='+x.id+'&sz=w400">'+(x.m.indexOf('video')===0?'<i>▶ video</i>':'')+'</div><div class="gcap">'+esc(gTagP(x.n).t)+'</div><div class="gtl">'+esc(gTagP(x.n).p.join(', '))+'</div></div>'}).join('')+'</div>';
+  if(gm.length&&gOkMi())h+='<h2>SON ANLAR</h2><div class="ggrid">'+gm.map(function(i){var x=ga[i];return '<div class="gcell"><div class="gi" onclick="gAnaAc('+i+')"><img loading="lazy" src="https://drive.google.com/thumbnail?id='+x.id+'&sz=w400">'+(x.m.indexOf('video')===0?'<i>▶ video</i>':'')+'</div><div class="gcap">'+esc(gTagP(x.n).t)+'</div><div class="gtl">'+esc(gTagP(x.n).p.join(', '))+'</div></div>'}).join('')+'</div>';
   return h}
-function gAnaAc(i){S.gf='ani';S.gfil=[];gAc(i)}
+function gAnaAc(i){if(!gOkMi()){go('galeri');return}S.gf='ani';S.gfil=[];gAc(i)}
 function vOyuncular(){
   if(!S.players.length)return '<div class="empty">Veri yok</div>';
   return S.players.map(function(p,i){
