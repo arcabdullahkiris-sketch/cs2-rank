@@ -145,7 +145,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;
 function f1(x){return (Math.round(x*10)/10).toFixed(1).replace('.',',')}
 function f2(x){return (Math.round(x*100)/100).toFixed(2).replace('.',',')}
 var MUL=0.57;
-var DEN={adr:0.35,kda:0.25,rf:0.10,mv:0.10,en:0.10,cl:0.10};
+var DEN={adr:0.30,kda:0.25,rf:0.20,mv:0.10,en:0.05,cl:0.10};
 function col(sc){return sc>8.5?'b':(sc>=7?'g':(sc>=4?'o':'r'))}
 
 function cScore(m){
