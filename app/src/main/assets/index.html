@@ -499,6 +499,21 @@ if(dn.length)s.push(pick(['Puanını aşağı çeken ','Zayıf kaldığı yer ']
 if(zr.length&&rk>n/2)s.push(function(t){return t.charAt(0).toLocaleUpperCase('tr')+t.slice(1)}(zr.map(function(x){return x.n}).join(', ').replace(/, ([^,]*)$/,' ve $1')+' '+(zr.length>1?'kalemlerinde':'kaleminde')+' hiç puan alamadı.'));
 if(m.win){if(r.won)s.push(b.rf>1.3?'Takımı farkla kazandığı için galibiyetten yüksek puan aldı.':'Takımı kazandığı için galibiyetten ek puan aldı.');else s.push(b.rf<0.7?'Takımı farkla kaybettiği için galibiyet puanı düşük kaldı.':'Takımı kaybettiği için galibiyetten az puan aldı.')}
 return s.join(' ')}
+function pHar(i){var p=S.players[i],hm={};
+S.matches.forEach(function(m){if(!m.valid||!m.map)return;m.rows.forEach(function(r){if(r.name!==p.name)return;var o=hm[m.map]||(hm[m.map]={n:0,w:0,s:0,k:0,d:0,dmg:0,R:0});o.n++;if(r.won)o.w++;o.s+=(r.c2!=null?r.c2:r.cp)*MUL;o.k+=r.k;o.d+=r.d;o.dmg+=r.dmg;o.R+=(m.R||0)})});
+var ks=Object.keys(hm).sort(function(a,b){var x=hm[a],y=hm[b];return (y.w/y.n-x.w/x.n)||(y.n-x.n)});
+var tn=0,tw=0;ks.forEach(function(k){tn+=hm[k].n;tw+=hm[k].w});
+document.getElementById('pdn').textContent=p.name+' · Haritalar';
+document.getElementById('pds').innerHTML='<div><b>'+ks.length+'</b><i>HARİTA</i></div><div><b>'+tn+'</b><i>MAÇ</i></div><div><b>%'+(tn?Math.round(100*tw/tn):0)+'</b><i>WİN</i></div>';
+var h='<div style="width:100%;max-width:520px;margin:0 auto;align-self:flex-start;padding:4px 8px 24px">';
+if(!ks.length)h+='<div class="empty">Haritası kayıtlı maç yok</div>';
+ks.forEach(function(k){var o=hm[k],wr=Math.round(100*o.w/o.n);
+h+='<div style="background:var(--card,#1c1c1e);border-radius:12px;padding:10px 12px;margin-bottom:8px;color:#fff"><div style="display:flex;justify-content:space-between;font-weight:800"><span>'+esc(k.toUpperCase())+'</span><span class="'+(wr>=50?'g':'r')+'">%'+wr+'</span></div>'+
+'<div style="font-size:13px;color:#ccc;margin-top:3px">'+o.n+' maç · '+o.w+' galibiyet · '+(o.n-o.w)+' mağlubiyet</div>'+
+'<div style="font-size:12px;color:var(--mut,#aaa)">Ort. puan '+f1(o.s/o.n)+' · KD '+f2(o.k/Math.max(o.d,1))+(o.R?' · ADR '+Math.round(o.dmg/o.R):'')+'</div>'+
+'<div style="height:4px;background:#333;border-radius:2px;margin-top:6px"><div style="height:4px;border-radius:2px;width:'+wr+'%;background:'+(wr>=50?'var(--gr)':'var(--rd)')+'"></div></div></div>'});
+h+='<div style="font-size:12px;color:var(--mut,#aaa);padding:0 4px">Sadece haritası kayıtlı geçerli maçlar sayılır.</div></div>';
+document.getElementById('pdc').innerHTML=h;document.getElementById('pdm').className='on';S.pdv=1}
 function pKapat(){document.getElementById('pdm').className='';S.pdv=0}
 function pForm(i){var p=S.players[i],f=p.formD||[];if(f.length<2)return;var v=f.map(function(z){return z.v}),mx=Math.max.apply(null,v),mn=Math.min.apply(null,v),av=v.reduce(function(a,b){return a+b},0)/v.length;
 var lo=Math.floor(mn-0.5),hi=Math.ceil(mx+0.5),st=(hi-lo)>8?2:1;lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
@@ -528,7 +543,7 @@ var hm={};S.matches.forEach(function(m){if(!m.valid||!m.map||!m.win)return;m.row
 var bh=Object.keys(hm).filter(function(k){return hm[k].n>=3}).sort(function(x,y){var a=hm[x],b=hm[y];return (b.w/b.n-a.w/a.n)||(b.n-a.n)})[0];
 var bhs=bh?'<b style="font-size:15px">'+esc(bh.toUpperCase())+'</b><i>EN İYİ HARİTA · %'+Math.round(100*hm[bh].w/hm[bh].n)+' ('+hm[bh].w+'/'+hm[bh].n+')</i>':'<b>–</b><i>EN İYİ HARİTA (en az 3 maç)</i>';
 return '<div class="stats"><div class="stat"><b>'+(p.R?Math.round(adr(p)):'–')+'</b><i>ADR (HASAR/ROUND)</i></div><div class="stat"><b>'+f2((p.k+p.a)/Math.max(p.d,1))+'</b><i>KDA</i></div><div class="stat"><b>%'+win+'</b><i>WİN</i></div><div class="stat"><b>'+(p.n?f1(p.k/p.n):'0')+'</b><i>ORT. KILL</i></div></div>'+
-    '<div class="stats"><div class="stat"><b>'+(p.n&&p.R?f2(p.en/p.n):'–')+'</b><i>ENTRY/MAÇ</i></div><div class="stat"><b>'+(p.n&&p.R?f2(p.cl/p.n):'–')+'</b><i>CLUTCH/MAÇ</i></div><div class="stat"><b>'+mv+'</b><i>MVP/MAÇ</i></div></div>'+'<div class="stats"><div class="stat">'+bhs+'</div></div>'+
+    '<div class="stats"><div class="stat"><b>'+(p.n&&p.R?f2(p.en/p.n):'–')+'</b><i>ENTRY/MAÇ</i></div><div class="stat"><b>'+(p.n&&p.R?f2(p.cl/p.n):'–')+'</b><i>CLUTCH/MAÇ</i></div><div class="stat"><b>'+mv+'</b><i>MVP/MAÇ</i></div></div>'+'<div class="stats"><div class="stat">'+bhs+'</div><div class="stat" style="cursor:pointer" onclick="event.stopPropagation();pHar('+ps.indexOf(p)+')"><b style="font-size:15px">'+Object.keys(hm).length+' HARİTA ›</b><i>TÜM HARİTALAR</i></div></div>'+
     (fm.length>1?'<div onclick="event.stopPropagation();pForm('+ps.indexOf(p)+')" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span class="sub">SON '+fm.length+' MAÇ FORMU · detay ›</span><span style="display:flex;align-items:center">'+spark(fm)+tr+'</span></div>':'');}
 function vIstatistik(){
   if(!S.players.length)return '<div class="empty">Veri yok</div>';
