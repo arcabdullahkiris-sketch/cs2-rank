@@ -323,7 +323,12 @@ function vAna(){
   var lm=S.matches.slice(0,3);
   if(lm.length)h+='<h2>SON MAÇLAR</h2>'+lm.map(function(last){var tk=Object.keys(last.teams),r0=(last.teams[tk[0]]||[])[0],sk=r0&&r0.sk?r0.sk[0]+' – '+(r0.sk[1]!==undefined?r0.sk[1]:''):'';
     return '<div class="card" onclick="go(\'oyunlar\')" style="cursor:pointer"><div class="row"><div style="flex:1"><div style="font-size:20px;font-weight:800;color:#fff">'+(last.map?esc(last.map.toUpperCase())+'  ':'')+esc(sk)+'</div><div class="sub">'+(last.dt?esc(last.dt)+' · ':'')+'Maç '+last.id+'</div></div>'+(last.valid?'<span class="ok">GEÇERLİ</span>':'<span class="no">GEÇERSİZ</span>')+'</div></div>'}).join('');
+
+  if(!S.gal.ani&&!S.gfetch){S.gfetch=1;fetch(GURL+'?k='+GKEY+'&f=ani').then(function(r){return r.json()}).then(function(a){S.gal.ani=Array.isArray(a)?a:[];S.gfetch=0;if(S.tab==='ana')render()}).catch(function(){S.gfetch=0})}
+  var ga=(S.gal.ani||[]),gm=[];ga.forEach(function(x,i){if(gMed(x)&&gm.length<3)gm.push(i)});
+  if(gm.length)h+='<h2>SON ANLAR</h2><div class="ggrid">'+gm.map(function(i){var x=ga[i];return '<div class="gcell"><div class="gi" onclick="gAnaAc('+i+')"><img loading="lazy" src="https://drive.google.com/thumbnail?id='+x.id+'&sz=w400">'+(x.m.indexOf('video')===0?'<i>▶ video</i>':'')+'</div><div class="gcap">'+esc(gTagP(x.n).t)+'</div><div class="gtl">'+esc(gTagP(x.n).p.join(', '))+'</div></div>'}).join('')+'</div>';
   return h}
+function gAnaAc(i){S.gf='ani';S.gfil=[];gAc(i)}
 function vOyuncular(){
   if(!S.players.length)return '<div class="empty">Veri yok</div>';
   return S.players.map(function(p,i){
