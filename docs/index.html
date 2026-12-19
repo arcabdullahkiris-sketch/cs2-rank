@@ -320,7 +320,7 @@ function vAna(){
   if(!S.players.length)return '<div class="empty">Veri yok</div>';
   var vm=S.matches.filter(function(m){return m.valid&&dMs(m.dt)!==null}).sort(function(a,b){return +b.id-+a.id}),h='';
   if(vm.length>1&&S.c2l){
-    var D=dMs(vm[0].dt),mon=D-((new Date(D).getUTCDay()+6)%7)*86400000,old=vm.filter(function(m){return dMs(m.dt)<mon}),rows=[];
+    var D=dMs(vm[0].dt),mon=D-7*86400000,old=vm.filter(function(m){return dMs(m.dt)<=mon}),rows=[];
     if(old.length){var oid=+old[0].id;
       S.players.forEach(function(p){var l=(S.c2l[p.name]||[]).slice().sort(function(a,b){return a.id-b.id}),ol=l.filter(function(z){return z.id<=oid}).slice(-15),nw=l.filter(function(z){return z.id>oid});
         if(ol.length&&nw.length){var t=ol.reduce(function(a,b){return a+b.w},0)/ol.length*MUL;rows.push({n:p.name,a:t,b:p.score,d:p.score-t})}})}
@@ -328,7 +328,7 @@ function vAna(){
     rows.sort(function(a,b){return b.d-a.d});
     var up=rows.filter(function(r){return r.d>0.005}).slice(0,3),dn=rows.filter(function(r){return r.d<-0.005}).slice(-3).reverse();
     var row=function(r){return '<div class="rec"><span><b>'+esc(r.n)+'</b></span><span><b class="'+(r.d>=0?'g':'r')+'">'+(r.d>=0?'▲ +':'▼ −')+Math.abs(r.d).toFixed(2)+'</b> · '+f1(r.a)+' → '+f1(r.b)+'</span></div>'};
-    h+='<h2>BU HAFTA (PAZARTESİ '+lb+' İTİBARİYLE)</h2><div class="card"><div class="rec"><span style="color:var(--mut)">En çok yükselen</span><span></span></div>'+(up.length?up.map(row).join(''):'<div class="sub">Yükselen yok</div>')+'<div class="rec"><span style="color:var(--mut)">En çok düşen</span><span></span></div>'+(dn.length?dn.map(row).join(''):'<div class="sub">Düşen yok</div>')+'</div>'}
+    h+='<h2>SON 7 GÜN</h2><div class="card"><div class="rec"><span style="color:var(--mut)">En çok yükselen</span><span></span></div>'+(up.length?up.map(row).join(''):'<div class="sub">Yükselen yok</div>')+'<div class="rec"><span style="color:var(--mut)">En çok düşen</span><span></span></div>'+(dn.length?dn.map(row).join(''):'<div class="sub">Düşen yok</div>')+'</div>'}
   var lm=S.matches.slice(0,3);
   if(lm.length)h+='<h2>SON MAÇLAR</h2>'+lm.map(function(last){var tk=Object.keys(last.teams),r0=(last.teams[tk[0]]||[])[0],sk=r0&&r0.sk?r0.sk[0]+' – '+(r0.sk[1]!==undefined?r0.sk[1]:''):'';
     return '<div class="card" onclick="go(\'oyunlar\')" style="cursor:pointer"><div class="row"><div style="flex:1"><div style="font-size:20px;font-weight:800;color:#fff">'+(last.map?esc(last.map.toUpperCase())+'  ':'')+esc(sk)+'</div><div class="sub">'+(last.dt?esc(last.dt)+' · ':'')+'Maç '+last.id+'</div></div>'+(last.valid?'<span class="ok">GEÇERLİ</span>':'<span class="no">GEÇERSİZ</span>')+'</div></div>'}).join('');
