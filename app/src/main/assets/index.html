@@ -392,7 +392,7 @@ function pickPair(i){
     if(!ex){S.pairs.push([a,b]);savePairs()}
     S.pk=null;S.teams=null;
   }
-  render();
+  render();if(S.esl)pEsl(S.esl);
 }
 function pickApair(i){
   if(S.apk===null){S.apk=i}
@@ -401,9 +401,9 @@ function pickApair(i){
     var ex=S.apairs.some(function(q){return (q[0]===a&&q[1]===b)||(q[0]===b&&q[1]===a)});
     if(!ex){S.apairs.push([a,b]);try{localStorage.setItem('apairs',JSON.stringify(S.apairs))}catch(e){}}
     S.apk=null;S.teams=null}
-  render()}
-function delApair(k){S.apairs.splice(k,1);try{localStorage.setItem('apairs',JSON.stringify(S.apairs))}catch(e){}S.teams=null;render()}
-function delPair(k){S.pairs.splice(k,1);savePairs();S.teams=null;render()}
+  render();if(S.esl)pEsl(S.esl)}
+function delApair(k){S.apairs.splice(k,1);try{localStorage.setItem('apairs',JSON.stringify(S.apairs))}catch(e){}S.teams=null;render();if(S.esl)pEsl(S.esl)}
+function delPair(k){S.pairs.splice(k,1);savePairs();S.teams=null;render();if(S.esl)pEsl(S.esl)}
 function setMan(i,t){var n=pidx(i);S.man[n]=(S.man[n]===t?0:t);render()}
 function teamBox(t,i){return '<div class="card team"><h3>Takım '+i+' ('+t.length+')</h3>'+t.map(function(p){return '<div class="p"><span>'+esc(p.name)+'</span><span class="'+col(p.score)+'">'+f1(es(p))+'</span></div>'}).join('')+'<div class="tot o">Toplam '+f1(sum(t))+'</div></div>'}
 function shareTxt(A,B){
@@ -421,14 +421,9 @@ function vDengeleme(){
   S.players.map(function(p,i){return '<div class="chip '+(S.sel[p.name]?'on':'')+'" onclick="togSel('+i+')">'+esc(p.name)+' · '+f1(p.score)+'</div>'}).join('')+'</div>';
   var L=selList(),n=L.length;
   if(S.mode==='oto'){
-    h+='<h2>YAN YANA OTURANLAR</h2><div class="sub" style="margin:0 2px 8px">İki oyuncuya sırayla dokun, aynı takımda olurlar</div><div class="chips">'+
-    S.players.map(function(p,i){return '<div class="chip '+(S.pk===i?'on':'')+'" onclick="pickPair('+i+')">'+esc(p.name)+'</div>'}).join('')+'</div>';
-    if(S.pairs.length){h+='<div class="chips">'+S.pairs.map(function(q,k){return '<div class="chip" onclick="delPair('+k+')">'+esc(q[0])+' + '+esc(q[1])+' ✕</div>'}).join('')+'</div>'}
-    h+='<h2>KARŞI TAKIMDA OLACAKLAR</h2><div class="sub" style="margin:0 2px 8px">İki oyuncuya sırayla dokun, ayrı takımlara düşerler</div><div class="chips">'+
-    S.players.map(function(p,i){return '<div class="chip '+(S.apk===i?'on':'')+'" onclick="pickApair('+i+')">'+esc(p.name)+'</div>'}).join('')+'</div>';
-    if(S.apairs.length){h+='<div class="chips">'+S.apairs.map(function(q,k){return '<div class="chip" onclick="delApair('+k+')">'+esc(q[0])+' ⚔ '+esc(q[1])+' ✕</div>'}).join('')+'</div>'}
+    h+='<div style="display:flex;gap:8px;margin:12px 0 4px"><button class="btn" style="flex:1;margin:0;background:var(--card);color:#fff;border:1px solid var(--line)" onclick="pEsl(1)">Yan yana oturanlar ('+S.pairs.length+') ›</button><button class="btn" style="flex:1;margin:0;background:var(--card);color:#fff;border:1px solid var(--line)" onclick="pEsl(2)">Karşı takımda ('+(S.apairs||[]).length+') ›</button></div>';
     h+='<button class="btn" '+(n<2?'disabled':'')+' onclick="dengele()">Dengele ('+n+' oyuncu)</button>';
-    if(S.teams){var T=S.teams;h+='<h2>SONUÇ</h2><div class="teams">'+teamBox(T[0],1)+teamBox(T[1],2)+'</div><div class="sub" style="text-align:center">Fark: '+f2(Math.abs(sum(T[0])-sum(T[1])))+'</div>'+(S.dnote?'<div class="sub" style="text-align:center;color:#ff6b6b">'+esc(S.dnote)+'</div>':'')+'<button class="btn" style="margin-top:10px" onclick="shareAuto()">Paylaş (WhatsApp)</button>'}
+    if(S.teams){var T=S.teams;h+='<h2 id="dsonuc">SONUÇ</h2><div class="teams">'+teamBox(T[0],1)+teamBox(T[1],2)+'</div><div class="sub" style="text-align:center">Fark: '+f2(Math.abs(sum(T[0])-sum(T[1])))+'</div>'+(S.dnote?'<div class="sub" style="text-align:center;color:#ff6b6b">'+esc(S.dnote)+'</div>':'')+'<button class="btn" style="margin-top:10px" onclick="shareAuto()">Paylaş (WhatsApp)</button>'}
   }else{
     var A=[],B=[];
     h+='<h2>TAKIMLARI SEN KUR</h2>';
@@ -465,7 +460,7 @@ function dengele(){
   if(best===null){best=run(1);if(best!==null&&ap.length)S.dnote='Karşı takım seçimleri yan yana oturanlarla birlikte sağlanamadı; yan yana oturanlar korundu.'}
   if(best===null){best=run(0);S.dnote='Yan yana oturanlar bu oyuncu sayısıyla sağlanamadı; eşleşmeler yok sayıldı.'}
   var A=[],B=[];for(var j=0;j<n;j++){((best&(1<<j))?A:B).push(L[j])}
-  S.teams=[A,B];render();
+  S.teams=[A,B];render();setTimeout(function(){var e=document.getElementById('dsonuc');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60);
 }
 
 function mDet(id,nm){var name=decodeURIComponent(nm),m=S.matches.filter(function(x){return String(x.id)===String(id)})[0];if(!m)return;var r=m.rows.filter(function(x){return x.name===name})[0];if(!r||!r.bd)return;
@@ -514,7 +509,15 @@ h+='<div style="background:var(--card,#1c1c1e);border-radius:12px;padding:10px 1
 '<div style="height:4px;background:#333;border-radius:2px;margin-top:6px"><div style="height:4px;border-radius:2px;width:'+wr+'%;background:'+(wr>=50?'var(--gr)':'var(--rd)')+'"></div></div></div>'});
 h+='<div style="font-size:12px;color:var(--mut,#aaa);padding:0 4px">Sadece haritası kayıtlı geçerli maçlar sayılır.</div></div>';
 document.getElementById('pdc').innerHTML=h;document.getElementById('pdm').className='on';S.pdv=1}
-function pKapat(){document.getElementById('pdm').className='';S.pdv=0}
+function pEsl(t){S.esl=t;var two=t===2,P=two?S.apairs:S.pairs,pk=two?S.apk:S.pk,L=selList();if(!L.length)L=S.players;
+document.getElementById('pdn').textContent=two?'Karşı takımda olacaklar':'Yan yana oturanlar';
+document.getElementById('pds').innerHTML='<div><b>'+P.length+'</b><i>EŞLEŞME</i></div>';
+var h='<div style="width:100%;max-width:520px;margin:0 auto;align-self:flex-start;padding:4px 8px 24px"><div class="sub" style="margin:0 2px 8px">'+(two?'İki oyuncuya sırayla dokun, ayrı takımlara düşerler':'İki oyuncuya sırayla dokun, aynı takımda olurlar')+'</div><div class="chips">'+
+L.map(function(p){var i=S.players.indexOf(p);return '<div class="chip '+(pk===i?'on':'')+'" onclick="'+(two?'pickApair':'pickPair')+'('+i+')">'+esc(p.name)+'</div>'}).join('')+'</div>';
+h+='<h2>SEÇİLENLER</h2>'+(P.length?'<div class="chips">'+P.map(function(q,k){return '<div class="chip" onclick="'+(two?'delApair':'delPair')+'('+k+')">'+esc(q[0])+(two?' ⚔ ':' + ')+esc(q[1])+' ✕</div>'}).join('')+'</div><div class="sub" style="margin:6px 2px">Silmek için eşleşmeye dokun</div>':'<div class="sub" style="margin:0 2px">Henüz eşleşme yok</div>')+
+'<button class="btn" style="margin-top:14px" onclick="pKapat()">Tamam</button></div>';
+document.getElementById('pdc').innerHTML=h;document.getElementById('pdm').className='on';S.pdv=1}
+function pKapat(){S.esl=null;document.getElementById('pdm').className='';S.pdv=0}
 function pForm(i){var p=S.players[i],f=p.formD||[];if(f.length<2)return;var v=f.map(function(z){return z.v}),mx=Math.max.apply(null,v),mn=Math.min.apply(null,v),av=v.reduce(function(a,b){return a+b},0)/v.length;
 var lo=Math.floor(mn-0.5),hi=Math.ceil(mx+0.5),st=(hi-lo)>8?2:1;lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
 var L=40,R=16,T=18,B=54,W=Math.max(340,f.length*46+56),H=300,iw=W-L-R,ih=H-T-B;
