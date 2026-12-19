@@ -319,21 +319,19 @@ function dMs(s){var m=/^(\d\d)\.(\d\d)\.(\d{4})/.exec(String(s||''));return m?Da
 function vAna(){
   if(!S.players.length)return '<div class="empty">Veri yok</div>';
   var vm=S.matches.filter(function(m){return m.valid&&dMs(m.dt)!==null}).sort(function(a,b){return +b.id-+a.id}),h='';
-  var last=S.matches.length?S.matches[0]:null;
-  if(last){var tk=Object.keys(last.teams),r0=(last.teams[tk[0]]||[])[0],sk=r0&&r0.sk?r0.sk[0]+' – '+(r0.sk[1]!==undefined?r0.sk[1]:''):'';
-    h+='<h2>SON MAÇ</h2><div class="card" onclick="go(\'oyunlar\')" style="cursor:pointer"><div class="row"><div style="flex:1"><div style="font-size:22px;font-weight:800;color:#fff">'+(last.map?esc(last.map.toUpperCase())+'  ':'')+esc(sk)+'</div><div class="sub">'+(last.dt?esc(last.dt)+' · ':'')+'Maç '+last.id+'</div></div>'+(last.valid?'<span class="ok">GEÇERLİ</span>':'<span class="no">GEÇERSİZ</span>')+'</div></div>'}
   if(vm.length>1&&S.c2l){
-    var D=dMs(vm[0].dt),res=null,win=0;
-    [7,14,30].some(function(days){
-      var cut=D-days*86400000,old=vm.filter(function(m){return dMs(m.dt)<=cut});if(!old.length)return false;var oid=+old[0].id,rows=[];
+    var D=dMs(vm[0].dt),mon=D-((new Date(D).getUTCDay()+6)%7)*86400000,old=vm.filter(function(m){return dMs(m.dt)<mon}),rows=[];
+    if(old.length){var oid=+old[0].id;
       S.players.forEach(function(p){var l=(S.c2l[p.name]||[]).slice().sort(function(a,b){return a.id-b.id}),ol=l.filter(function(z){return z.id<=oid}).slice(-15),nw=l.filter(function(z){return z.id>oid});
-        if(ol.length&&nw.length){var t=ol.reduce(function(a,b){return a+b.w},0)/ol.length*MUL;rows.push({n:p.name,a:t,b:p.score,d:p.score-t})}});
-      var up=rows.filter(function(r){return r.d>0.005}),dn=rows.filter(function(r){return r.d<-0.005});
-      if(rows.length>=4&&up.length&&dn.length||days===30){res=rows;win=days;return true}return false});
-    if(res){res.sort(function(a,b){return b.d-a.d});var up=res.filter(function(r){return r.d>0.005}).slice(0,2),dn=res.filter(function(r){return r.d<-0.005}).slice(-2).reverse();
-      var row=function(r){return '<div class="rec"><span><b>'+esc(r.n)+'</b></span><span><b class="'+(r.d>=0?'g':'r')+'">'+(r.d>=0?'▲ +':'▼ −')+Math.abs(r.d).toFixed(2)+'</b> · '+f1(r.a)+' → '+f1(r.b)+'</span></div>'};
-      h+='<h2>SON '+win+' GÜN</h2><div class="card"><div class="rec"><span style="color:var(--mut)">En çok yükselen</span><span></span></div>'+(up.length?up.map(row).join(''):'<div class="sub">Yükselen yok</div>')+'<div class="rec"><span style="color:var(--mut)">En çok düşen</span><span></span></div>'+(dn.length?dn.map(row).join(''):'<div class="sub">Düşen yok</div>')+'</div>'}
-  }
+        if(ol.length&&nw.length){var t=ol.reduce(function(a,b){return a+b.w},0)/ol.length*MUL;rows.push({n:p.name,a:t,b:p.score,d:p.score-t})}})}
+    var z2=function(n){return(n<10?'0':'')+n},md=new Date(mon),lb=z2(md.getUTCDate())+'.'+z2(md.getUTCMonth()+1);
+    rows.sort(function(a,b){return b.d-a.d});
+    var up=rows.filter(function(r){return r.d>0.005}).slice(0,3),dn=rows.filter(function(r){return r.d<-0.005}).slice(-3).reverse();
+    var row=function(r){return '<div class="rec"><span><b>'+esc(r.n)+'</b></span><span><b class="'+(r.d>=0?'g':'r')+'">'+(r.d>=0?'▲ +':'▼ −')+Math.abs(r.d).toFixed(2)+'</b> · '+f1(r.a)+' → '+f1(r.b)+'</span></div>'};
+    h+='<h2>BU HAFTA (PAZARTESİ '+lb+' İTİBARİYLE)</h2><div class="card"><div class="rec"><span style="color:var(--mut)">En çok yükselen</span><span></span></div>'+(up.length?up.map(row).join(''):'<div class="sub">Yükselen yok</div>')+'<div class="rec"><span style="color:var(--mut)">En çok düşen</span><span></span></div>'+(dn.length?dn.map(row).join(''):'<div class="sub">Düşen yok</div>')+'</div>'}
+  var lm=S.matches.slice(0,3);
+  if(lm.length)h+='<h2>SON MAÇLAR</h2>'+lm.map(function(last){var tk=Object.keys(last.teams),r0=(last.teams[tk[0]]||[])[0],sk=r0&&r0.sk?r0.sk[0]+' – '+(r0.sk[1]!==undefined?r0.sk[1]:''):'';
+    return '<div class="card" onclick="go(\'oyunlar\')" style="cursor:pointer"><div class="row"><div style="flex:1"><div style="font-size:20px;font-weight:800;color:#fff">'+(last.map?esc(last.map.toUpperCase())+'  ':'')+esc(sk)+'</div><div class="sub">'+(last.dt?esc(last.dt)+' · ':'')+'Maç '+last.id+'</div></div>'+(last.valid?'<span class="ok">GEÇERLİ</span>':'<span class="no">GEÇERSİZ</span>')+'</div></div>'}).join('');
   return h}
 function vOyuncular(){
   if(!S.players.length)return '<div class="empty">Veri yok</div>';
