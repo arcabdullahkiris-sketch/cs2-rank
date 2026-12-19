@@ -139,6 +139,7 @@ var TABS=[
 ];
 var S={tab:'ana',data:null,players:[],matches:[],open:null,sel:{},teams:null,upd:null,msg:'',mode:'oto',man:{},pairs:[],pk:null,tried:0};
 try{S.pairs=JSON.parse(localStorage.getItem('pairs')||'[]')}catch(e){}
+S.apairs=[];S.apk=null;try{S.apairs=JSON.parse(localStorage.getItem('apairs')||'[]')}catch(e){}
 function savePairs(){try{localStorage.setItem('pairs',JSON.stringify(S.pairs))}catch(e){}}
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -402,6 +403,15 @@ function pickPair(i){
   }
   render();
 }
+function pickApair(i){
+  if(S.apk===null){S.apk=i}
+  else if(S.apk===i){S.apk=null}
+  else{var a=pidx(S.apk),b=pidx(i);
+    var ex=S.apairs.some(function(q){return (q[0]===a&&q[1]===b)||(q[0]===b&&q[1]===a)});
+    if(!ex){S.apairs.push([a,b]);try{localStorage.setItem('apairs',JSON.stringify(S.apairs))}catch(e){}}
+    S.apk=null;S.teams=null}
+  render()}
+function delApair(k){S.apairs.splice(k,1);try{localStorage.setItem('apairs',JSON.stringify(S.apairs))}catch(e){}S.teams=null;render()}
 function delPair(k){S.pairs.splice(k,1);savePairs();S.teams=null;render()}
 function setMan(i,t){var n=pidx(i);S.man[n]=(S.man[n]===t?0:t);render()}
 function teamBox(t,i){return '<div class="card team"><h3>Takım '+i+' ('+t.length+')</h3>'+t.map(function(p){return '<div class="p"><span>'+esc(p.name)+'</span><span class="'+col(p.score)+'">'+f1(es(p))+'</span></div>'}).join('')+'<div class="tot o">Toplam '+f1(sum(t))+'</div></div>'}
@@ -423,6 +433,9 @@ function vDengeleme(){
     h+='<h2>YAN YANA OTURANLAR</h2><div class="sub" style="margin:0 2px 8px">İki oyuncuya sırayla dokun, aynı takımda olurlar</div><div class="chips">'+
     S.players.map(function(p,i){return '<div class="chip '+(S.pk===i?'on':'')+'" onclick="pickPair('+i+')">'+esc(p.name)+'</div>'}).join('')+'</div>';
     if(S.pairs.length){h+='<div class="chips">'+S.pairs.map(function(q,k){return '<div class="chip" onclick="delPair('+k+')">'+esc(q[0])+' + '+esc(q[1])+' ✕</div>'}).join('')+'</div>'}
+    h+='<h2>KARŞI TAKIMDA OLACAKLAR</h2><div class="sub" style="margin:0 2px 8px">İki oyuncuya sırayla dokun, ayrı takımlara düşerler</div><div class="chips">'+
+    S.players.map(function(p,i){return '<div class="chip '+(S.apk===i?'on':'')+'" onclick="pickApair('+i+')">'+esc(p.name)+'</div>'}).join('')+'</div>';
+    if(S.apairs.length){h+='<div class="chips">'+S.apairs.map(function(q,k){return '<div class="chip" onclick="delApair('+k+')">'+esc(q[0])+' ⚔ '+esc(q[1])+' ✕</div>'}).join('')+'</div>'}
     h+='<button class="btn" '+(n<2?'disabled':'')+' onclick="dengele()">Dengele ('+n+' oyuncu)</button>';
     if(S.teams){var T=S.teams;h+='<h2>SONUÇ</h2><div class="teams">'+teamBox(T[0],1)+teamBox(T[1],2)+'</div><div class="sub" style="text-align:center">Fark: '+f2(Math.abs(sum(T[0])-sum(T[1])))+'</div><button class="btn" style="margin-top:10px" onclick="shareAuto()">Paylaş (WhatsApp)</button>'}
   }else{
@@ -444,13 +457,14 @@ function dengele(){
   var tot=sum(L),h1=Math.floor(n/2);
   var idx={};L.forEach(function(p,i){idx[p.name]=i});
   var pr=[];S.pairs.forEach(function(q){if(idx[q[0]]!==undefined&&idx[q[1]]!==undefined)pr.push([idx[q[0]],idx[q[1]]])});
+  var ap=[];(S.apairs||[]).forEach(function(q){if(idx[q[0]]!==undefined&&idx[q[1]]!==undefined)ap.push([idx[q[0]],idx[q[1]]])});
   function run(usePairs){
     var best=null,bd=1e9;
     for(var m=0;m<(1<<n);m++){
       var c=0,s=0;for(var i=0;i<n;i++){if(m&(1<<i)){c++;s+=es(L[i])}}
       if(c!==h1&&c!==n-h1)continue;
       if(!(m&1))continue;
-      if(usePairs){var ok=true;for(var k=0;k<pr.length;k++){if(((m>>pr[k][0])&1)!==((m>>pr[k][1])&1)){ok=false;break}}if(!ok)continue}
+      if(usePairs){var ok=true;for(var k=0;k<pr.length;k++){if(((m>>pr[k][0])&1)!==((m>>pr[k][1])&1)){ok=false;break}}for(var k2=0;ok&&k2<ap.length;k2++){if(((m>>ap[k2][0])&1)===((m>>ap[k2][1])&1))ok=false}if(!ok)continue}
       var d=Math.abs(tot-2*s);
       if(d<bd-1e-9||(d<bd+1e-9&&Math.random()<.3)){bd=d;best=m}
     }
