@@ -22,7 +22,7 @@ public class MapChat : BasePlugin
         ["train"] = "de_train", ["office"] = "de_office", ["italy"] = "de_italy", ["agency"] = "de_agency",
         ["palais"] = "ws:3257582863", ["3257582863"] = "ws:3257582863",
         ["whistle"] = "ws:3308613773", ["3308613773"] = "ws:3308613773",
-        ["shortdust"] = "ws:3070581293", ["dustshort"] = "ws:3070581293", ["3070581293"] = "ws:3070581293",
+        ["shortdust"] = "ws:3070612859", ["dustshort"] = "ws:3070612859", ["3070612859"] = "ws:3070612859",
         ["dustwingman"] = "ws:3439120481", ["3439120481"] = "ws:3439120481",
     };
 
