@@ -12,7 +12,7 @@ namespace MapChat;
 public class MapChat : BasePlugin
 {
     public override string ModuleName => "MapChat";
-    public override string ModuleVersion => "1.1.0";
+    public override string ModuleVersion => "1.2.0";
     public override string ModuleAuthor => "4 Boyut";
 
     private static readonly Dictionary<string, string> Maps = new(StringComparer.OrdinalIgnoreCase)
@@ -22,6 +22,8 @@ public class MapChat : BasePlugin
         ["train"] = "de_train", ["office"] = "de_office", ["italy"] = "de_italy", ["agency"] = "de_agency",
         ["palais"] = "ws:3257582863", ["3257582863"] = "ws:3257582863",
         ["whistle"] = "ws:3308613773", ["3308613773"] = "ws:3308613773",
+        ["shortdust"] = "ws:3070581293", ["dustshort"] = "ws:3070581293", ["3070581293"] = "ws:3070581293",
+        ["dustwingman"] = "ws:3439120481", ["3439120481"] = "ws:3439120481",
     };
 
     private DateTime _last = DateTime.MinValue;
@@ -48,7 +50,7 @@ public class MapChat : BasePlugin
             if (rest.StartsWith("de_")) rest = rest.Substring(3);
             if (!Maps.TryGetValue(rest, out var target))
             {
-                Reply(player, " \u0004[Harita]\u0001 Kullanim: !harita mirage | inferno | dust2 | nuke | ancient | anubis | overpass | vertigo | train | office | italy | agency | palais | whistle");
+                Reply(player, " \u0004[Harita]\u0001 Kullanim: !harita mirage | inferno | dust2 | nuke | ancient | anubis | overpass | vertigo | train | office | italy | agency | palais | whistle | shortdust | dustwingman");
                 return HookResult.Handled;
             }
             if (!InWarmup())
